@@ -1,0 +1,343 @@
+
+const $ = (id) => document.getElementById(id);
+const selectTarget = $("machine");
+const selectProgram = $("program");
+const editor = $("solution");
+const status = $("lab-status");
+const actions = ["run-binary","execute-edit","step-binary","reset-binary","restore-solution","get-binary","run-suite","get-dataset"];
+const programs = new Map();
+const targets = new Map();
+const pending = new Map();
+let worker;
+let requestId = 0;
+let busy = false;
+let shouldReload = true;
+let activeTarget;
+let activeProgram;
+let activeImage;
+let editorMode = "source";
+let draft = {};
+
+const targetName = (value) => typeof value === "number" ? "V" + String(value).padStart(2,"0") : (targets.get(value)?.label || value);
+const hex = (value, size = 4) => "0x" + Number(value >>> 0).toString(16).padStart(size, "0");
+const equal = (a,b) => a.length === b.length && a.every((value,i) => value === b[i]);
+const pretty = (values) => values.length ? values.join(", ") : "—";
+const savedResult = (p,r) => r.halted && r.steps === p.steps && equal(r.output,p.expected);
+
+function tell(message,error=false) {
+  status.textContent = message;
+  status.dataset.state = error ? "error" : "ready";
+}
+
+function setBusy(value) {
+  busy = value;
+  const ready = Boolean(activeProgram);
+  for (const id of actions) $(id).disabled = value || !ready;
+  selectTarget.disabled = value || targets.size === 0;
+  selectProgram.disabled = value || !ready;
+  editor.disabled = value || !ready;
+  document.querySelectorAll("[name='editor-mode']").forEach(input => { input.disabled = value || !ready; });
+  if (ready) {
+    const blocked = editorMode === "source" && activeProgram.language !== "assembly" &&
+      activeTarget.number && activeTarget.number < activeProgram.sourceMin;
+    $("execute-edit").disabled ||= blocked;
+    $("execute-edit").title = blocked ? "The source compiler requires " + targetName(activeProgram.sourceMin) : "";
+    $("execute-edit").textContent = editorMode === "assembly" || activeProgram.language === "assembly"
+      ? "Assemble & run" : "Compile & run";
+  }
+}
+
+function makeWorker() {
+  const next = new Worker("./wave2-worker.js", { type: "module" });
+  next.onmessage = ({data}) => {
+    const item = pending.get(data.id);
+    if (!item) return;
+    clearTimeout(item.timeout);
+    pending.delete(data.id);
+    if (data.ok) item.resolve(data.result);
+    else item.reject(new Error(data.error));
+  };
+  next.onerror = () => {
+    for (const item of pending.values()) {
+      clearTimeout(item.timeout);
+      item.reject(new Error("Could not initialize the emulator worker. Try again."));
+    }
+    pending.clear();
+    next.terminate();
+    worker = undefined;
+  };
+  return next;
+}
+
+function request(action,target,program,text) {
+  worker ??= makeWorker();
+  const id = ++requestId;
+  return new Promise((resolve,reject) => {
+    const timeout = setTimeout(() => {
+      pending.delete(id);
+      worker?.terminate();
+      worker = undefined;
+      reject(new Error("The emulator timed out. Try again to reload it."));
+    },45000);
+    pending.set(id,{resolve,reject,timeout});
+    worker.postMessage({id,action,target,program,text});
+  });
+}
+
+function elements(parent,values,tag="td") {
+  values.forEach(value => {
+    const el = document.createElement(tag);
+    el.textContent = String(value);
+    parent.append(el);
+  });
+}
+
+function renderBinary(image) {
+  if (activeImage === image) return;
+  activeImage = image;
+  const bytes = Uint8Array.from(atob(image), ch => ch.charCodeAt(0));
+  const rows = [];
+  for (let i=0;i<bytes.length;i+=16) {
+    const data = [...bytes.slice(i,i+16)].map(b => b.toString(16).padStart(2,"0")).join(" ");
+    rows.push(i.toString(16).padStart(4,"0") + "  " + data);
+  }
+  $("machine-code").textContent = rows.join("\n");
+}
+
+function clearRun() {
+  shouldReload = true;
+  for (const id of ["vm-output","vm-pc","vm-flags","vm-memory"]) $(id).textContent = "—";
+  $("vm-registers").replaceChildren();
+  $("vm-trace").replaceChildren();
+  $("trace-summary").textContent = "No steps recorded.";
+  $("vm-steps").textContent = "0 steps";
+  $("run-comparison").textContent = "Run or step to inspect the machine.";
+  $("run-comparison").dataset.result = "";
+  $("vm-console").hidden = true;
+}
+
+function renderTrace(trace,steps) {
+  const tbody = $("vm-trace");
+  tbody.replaceChildren();
+  const batch = document.createDocumentFragment();
+  for (const record of trace) {
+    const row = document.createElement("tr");
+    const writes = [
+      ...Object.entries(record.register_changes || {}).map(([reg, val]) => "R"+reg+"="+val),
+      ...Object.entries(record.memory_changes || {}).map(([address,val]) => "["+address+"]="+val),
+    ];
+    elements(row,[record.step,hex(record.pc),record.instruction,"0x"+record.word,writes.join(", ") || "—"]);
+    batch.append(row);
+  }
+  tbody.append(batch);
+  $("trace-summary").textContent = trace.length === steps ? steps + " recorded instructions." :
+    "Showing " + trace.length + " most recent instructions of " + steps + ".";
+}
+
+function renderState(result,action) {
+  const {output,steps,pc,flags,registers,trace,memory,console} = result;
+  $("vm-output").textContent = activeTarget.id === "lc3" ? "R3 = "+output[0] : pretty(output);
+  $("vm-steps").textContent = steps + (steps === 1 ? " step" : " steps");
+  $("vm-pc").textContent = hex(pc);
+  $("vm-flags").textContent = Object.entries(flags).map(([k,v]) => k.toUpperCase()+"="+(typeof v==="boolean" ? Number(v) : v)).join("  ");
+  $("vm-console").hidden = !console;
+  $("vm-console").textContent = console || "";
+  $("vm-registers").replaceChildren(...registers.map((value,index) => {
+    const card = document.createElement("div");
+    elements(card,["R"+index],"span");
+    elements(card,[value],"strong");
+    return card;
+  }));
+  $("vm-memory").textContent = memory.map(({address,word}) => hex(address)+"   "+hex(word,activeTarget.wordBits/4)).join("\n");
+  renderTrace(trace,steps);
+  renderBinary(result.binary);
+  if (action === "compile") draft.assembly = result.assembly;
+  if (!result.halted) {
+    $("run-comparison").textContent = action === "reset" ? "Saved binary reloaded." : "Ready for the next instruction.";
+    $("run-comparison").dataset.result = "";
+  } else if (action === "run" || (action === "step" && result.binary === activeProgram.binary)) {
+    const passed = savedResult(activeProgram,result);
+    $("run-comparison").textContent = passed ? "Matches the saved result and step count." :
+      "The saved result or step count differs.";
+    $("run-comparison").dataset.result = passed ? "passed" : "failed";
+  } else {
+    $("run-comparison").textContent = "Edited program finished. Compare its observed result above.";
+    $("run-comparison").dataset.result = "";
+  }
+}
+
+function fillEditor() {
+  editor.value = draft[editorMode];
+  document.querySelector("[name='editor-mode'][value='"+editorMode+"']").checked = true;
+}
+
+function updateProgram() {
+  activeProgram = programs.get(selectProgram.value);
+  const p = activeProgram;
+  $("program-title").textContent = p.title;
+  $("program-inputs").textContent = p.inputs;
+  $("program-expected").textContent = activeTarget.id === "lc3" ? "R3 = "+p.expected[0] : pretty(p.expected);
+  const sourceNote = p.language === "english" ? " · English compiler V10" : "";
+  $("program-profile").textContent = "Lesson "+targetName(p.lesson)+" · Binary minimum "+targetName(p.min)+sourceNote;
+  draft = {source:p.source,assembly:p.assembly};
+  editorMode = "source";
+  fillEditor();
+  clearRun();
+  renderBinary(p.binary);
+  tell("Ready");
+  setBusy(false);
+  const url = new URL(location.href);
+  url.searchParams.set("target",activeTarget.id);
+  url.searchParams.set("program",p.id);
+  history.replaceState(null,"",url);
+}
+
+function makeOption(id,label) {
+  return new Option(label,id);
+}
+
+function populateSuite() {
+  const rows = $("suite-rows");
+  rows.replaceChildren();
+  for (const id of activeTarget.examples) {
+    const p = programs.get(id);
+    const row = document.createElement("tr");
+    const name = document.createElement("td");
+    const open = document.createElement("button");
+    open.className = "text-button";
+    open.type = "button";
+    open.textContent = p.title;
+    open.addEventListener("click", () => {
+      if (busy) return;
+      selectProgram.value = id;
+      updateProgram();
+      selectProgram.focus();
+    });
+    name.append(open);
+    row.append(name);
+    elements(row,[p.inputs,pretty(p.expected),"—"]);
+    row.lastChild.id = "row-"+id;
+    rows.append(row);
+  }
+  $("suite-summary").textContent = activeTarget.examples.length + " compatible programs with archived inputs and expected results.";
+}
+
+function updateTarget(preferred) {
+  activeTarget = targets.get(selectTarget.value);
+  $("target-description").textContent = activeTarget.description;
+  $("isa-size").textContent = activeTarget.instructions.length+" canonical instruction groups · "+activeTarget.registers+" registers · "+activeTarget.wordBits+"-bit words";
+  $("isa-ops").replaceChildren();
+  elements($("isa-ops"),activeTarget.instructions,"li");
+  selectProgram.replaceChildren(...activeTarget.examples.map(id => makeOption(id,programs.get(id).title)));
+  if (activeTarget.examples.includes(preferred)) selectProgram.value = preferred;
+  populateSuite();
+  updateProgram();
+}
+
+async function operate(action) {
+  if (busy || !activeProgram) return;
+  setBusy(true);
+  tell("Running the emulator…");
+  try {
+    if (action === "step" && shouldReload) await request("reset",activeTarget,activeProgram);
+    const r = await request(action,activeTarget,activeProgram,editor.value);
+    shouldReload = false;
+    renderState(r,action);
+    tell(r.halted ? "Halted" : action === "reset" ? "Reset" : "Paused");
+  } catch (error) {
+    shouldReload = true;
+    tell(error.message,true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function verifySuite() {
+  if (busy) return;
+  setBusy(true);
+  let passed = 0;
+  const list = activeTarget.examples;
+  for (const [i,id] of list.entries()) {
+    tell("Verifying "+(i+1)+" of "+list.length+"…");
+    const p = programs.get(id);
+    const row = $("row-"+id);
+    row.dataset.result = "";
+    row.textContent = "Running";
+    try {
+      const r = await request("run",activeTarget,p);
+      const ok = savedResult(p,r);
+      row.textContent = ok ? "Pass · "+r.steps+" steps" : "Result mismatch";
+      row.dataset.result = ok ? "passed" : "failed";
+      passed += Number(ok);
+    } catch (error) {
+      row.textContent = error.message;
+      row.dataset.result = "failed";
+      break;
+    }
+  }
+  clearRun();
+  renderBinary(activeProgram.binary);
+  $("suite-summary").textContent = passed+" of "+list.length+" saved programs matched their expected results and VM step counts.";
+  tell(passed === list.length ? "All saved results matched" : "Verification incomplete", passed !== list.length);
+  setBusy(false);
+}
+
+function downloadUrl(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+
+function download() {
+  const bytes = Uint8Array.from(atob(activeImage), ch => ch.charCodeAt(0));
+  downloadUrl(new Blob([bytes],{type:"application/octet-stream"}),
+    activeProgram.id+(activeTarget.id==="lc3" ? ".obj" : ".bin"));
+}
+
+function downloadDataset() {
+  if (!activeTarget) return;
+  const data = {machine:activeTarget,programs:activeTarget.examples.map(id => programs.get(id))};
+  downloadUrl(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),
+    "assembly-studio-"+activeTarget.id+"-programs.json");
+}
+
+selectTarget.addEventListener("change",() => updateTarget());
+selectProgram.addEventListener("change",updateProgram);
+document.querySelectorAll("[name='editor-mode']").forEach(input => input.addEventListener("change", () => {
+  draft[editorMode] = editor.value;
+  editorMode = input.value;
+  fillEditor();
+  setBusy(false);
+}));
+$("run-binary").addEventListener("click",() => operate("run"));
+$("step-binary").addEventListener("click",() => operate("step"));
+$("reset-binary").addEventListener("click",() => operate("reset"));
+$("execute-edit").addEventListener("click",() => operate(editorMode==="assembly" || activeProgram.language==="assembly" ? "assemble" : "compile"));
+$("restore-solution").addEventListener("click",() => {
+  draft = {source:activeProgram.source,assembly:activeProgram.assembly};
+  fillEditor();
+  clearRun();
+  renderBinary(activeProgram.binary);
+  tell("Original solution restored");
+});
+$("get-binary").addEventListener("click",download);
+$("run-suite").addEventListener("click",verifySuite);
+$("get-dataset").addEventListener("click",downloadDataset);
+
+try {
+  const response = await fetch("./wave2-catalog.json");
+  if (!response.ok) throw new Error("Could not load the program catalog.");
+  const catalog = await response.json();
+  catalog.examples.forEach(p => programs.set(p.id,p));
+  catalog.targets.forEach(t => targets.set(t.id,t));
+  selectTarget.replaceChildren(...catalog.targets.map(t => makeOption(t.id,t.label)));
+  const params = new URL(location.href).searchParams;
+  if (targets.has(params.get("target"))) selectTarget.value = params.get("target");
+  updateTarget(params.get("program"));
+} catch (error) {
+  tell(error.message,true);
+}
+

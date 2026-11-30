@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn assembly by stepping through real LC-3 and CPS32 programs, examining registers, and tracing memory.">
+  <title>Assembly Studio with Julie</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to the lab</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JL</span><span>Assembly Studio<span class="brand-detail"> with Julie</span></span></a>
+      <nav aria-label="Studio"><a href="#workspace" aria-current="page">Simulator</a><a href="./wave2.html">Wave 2 lab</a><a href="#reference">Instruction set</a><a href="https://ykumar2020.github.io/#projects">Julie’s projects</a></nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">See what the machine does.</h1>
+        <p>Assemble a program, step through its instructions, and follow the values into registers and memory.</p>
+        <p><a href="./wave2.html">Explore all ASJ32 versions and their programs</a></p>
+      </div>
+      <div class="architecture-switch" role="group" aria-label="Architecture">
+        <button id="mode-lc3" type="button" aria-pressed="true">LC-3 <small>16-bit</small></button>
+        <button id="mode-cps32" type="button" aria-pressed="false">CPS32 <small>32-bit</small></button>
+      </div>
+    </section>
+
+    <section class="lessons" aria-label="Teaching labs">
+      <div class="lesson-nav" id="lesson-nav" role="group" aria-label="Choose a lab"></div>
+      <div class="lesson-overview">
+        <div>
+          <h2 id="lesson-title">Multiply by repeated addition</h2>
+          <p id="lesson-description">Follow a counter, an accumulator, and a conditional branch.</p>
+        </div>
+        <dl class="lesson-facts">
+          <div><dt>Word</dt><dd id="word-size">16 bits</dd></div>
+          <div><dt>Registers</dt><dd id="register-count">8</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace" aria-label="Assembly workspace">
+      <div class="runbar">
+        <button id="assemble" type="button" class="button primary">Assemble</button>
+        <button id="step" type="button" class="button">Step</button>
+        <button id="run" type="button" class="button">Run</button>
+        <button id="reset" type="button" class="button quiet">Reset CPU</button>
+        <label class="speed"><span>Speed</span><select id="speed"><option value="650">Slow</option><option value="200" selected>Normal</option><option value="48">Fast</option></select></label>
+        <output id="status" class="status" aria-live="polite">Loading the lab</output>
+      </div>
+
+      <div class="bench">
+        <section class="source-panel panel" aria-labelledby="source-heading">
+          <div class="panel-top">
+            <div><h3 id="source-heading">Source</h3><p id="source-file">multiply.asm</p></div>
+            <label class="profile"><span>Profile</span><select id="profile"></select></label>
+          </div>
+          <div id="executing" class="executing" aria-live="off">Next instruction appears here.</div>
+          <label class="sr-only" for="editor">Assembly source code</label>
+          <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" rows="17"></textarea>
+          <div class="panel-foot"><button id="restore" class="text-button" type="button">Restore example</button><button id="download-source" class="text-button" type="button">Download source</button></div>
+          <details class="listing-panel" id="listing-panel">
+            <summary>Machine-code listing</summary>
+            <div class="table-scroll"><table><thead><tr><th scope="col">Address</th><th scope="col">Word</th><th scope="col">Source</th></tr></thead><tbody id="listing"></tbody></table></div>
+          </details>
+        </section>
+
+        <section class="state-panel panel" aria-labelledby="state-heading">
+          <div class="panel-top">
+            <div><h3 id="state-heading">Machine state</h3><p id="state-subtitle">Inspect the program counter and register values.</p></div>
+            <div class="step-count" id="step-count">Step 0</div>
+          </div>
+          <div class="cpu-state">
+            <div><span>Next PC</span><strong id="pc">—</strong></div>
+            <div class="flags-wrap"><span id="flag-label">Condition codes</span><div id="flags" class="flags" aria-label="CPU flags"></div></div>
+          </div>
+          <div class="registers" id="registers" aria-label="Registers"></div>
+          <section class="memory-panel" aria-labelledby="memory-heading">
+            <div class="section-heading">
+              <h4 id="memory-heading">Memory</h4>
+              <form id="memory-form" class="memory-form">
+                <label class="sr-only" for="memory-address">Memory address or source label</label>
+                <input id="memory-address" placeholder="x3000 or label" autoComplete="off" maxlength="28">
+                <button type="submit" class="button">Go</button>
+              </form>
+            </div>
+            <p id="memory-message" class="field-message" aria-live="polite"></p>
+            <div id="memory" class="memory"></div>
+          </section>
+          <details class="io-panel" id="io-panel">
+            <summary>Program input and output</summary>
+            <label for="program-input">Program input</label>
+            <input id="program-input" type="text" placeholder="Text for LC-3 input traps" autocomplete="off">
+            <label for="program-output">Program output</label>
+            <pre id="program-output">No output yet.</pre>
+          </details>
+        </section>
+      </div>
+
+      <section class="trace-panel panel" aria-labelledby="trace-heading">
+        <div class="panel-top">
+          <div><h3 id="trace-heading">Execution trace</h3><p>Select a row to inspect the saved state at that step.</p></div>
+          <div class="trace-actions"><button id="latest" class="button" type="button">Latest state</button><button id="download-trace" class="button" type="button">Download trace</button></div>
+        </div>
+        <div class="table-scroll trace-scroll"><table><thead><tr><th scope="col">Step</th><th scope="col">PC</th><th scope="col">Instruction</th><th scope="col">Changes</th></tr></thead><tbody id="trace"></tbody></table></div>
+      </section>
+    </section>
+
+    <section class="study" aria-label="Study the current lab">
+      <div class="panel study-panel"><h3>What to look for</h3><ul id="objectives"></ul><div id="checkpoints"></div><div id="verification"></div></div>
+      <section class="panel study-panel" aria-labelledby="question-heading">
+        <h3 id="question-heading">Check your understanding</h3>
+        <form id="question-form"><fieldset><legend id="question-prompt"></legend><div id="question-choices"></div></fieldset><button class="button primary" type="submit">Check answer</button></form>
+        <p id="answer-feedback" role="status"></p>
+      </section>
+    </section>
+
+    <details class="panel reference" id="reference">
+      <summary>Instruction set and sources</summary>
+      <p id="reference-description"></p>
+      <div class="table-scroll"><table><thead><tr><th scope="col">Profile</th><th scope="col">Adds</th><th scope="col">Total operations</th></tr></thead><tbody id="profile-list"></tbody></table></div>
+      <div class="reference-links">
+        <a href="https://users.ece.utexas.edu/~patt/23f.306/Handouts/LC3_Instruction_Set.pdf">LC-3 instruction formats</a>
+        <a href="./Assembly_Studio_with_Julie.ipynb" download>Download the companion notebook</a>
+      </div>
+    </details>
+  </main>
+  <footer class="footer"><div class="shell"><span>Yulia (Julie) Kumar · CPS 2390</span><a href="https://ykumar2020.github.io/#projects">Back to Julie’s projects</a></div></footer>
+</body>
+</html>
