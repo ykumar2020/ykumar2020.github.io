@@ -11,27 +11,57 @@
   <script type="module" src="./wave2.mjs"></script>
 </head>
 <body class="wave2">
-  <a class="skip-link" href="#lab">Skip to lab</a>
+  <a class="skip-link" href="#machines">Skip to assembly choices</a>
   <header class="masthead">
     <div class="mast-inner">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JL</span><span>Assembly Studio<span class="brand-detail"> with Julie</span></span></a>
-      <nav aria-label="Studio"><a href="./">Original simulator</a><a href="./wave2.html" aria-current="page">Wave 2 lab</a><a href="#isa">Instruction set</a></nav>
+      <nav aria-label="Studio"><a href="./">Original simulator</a><a href="#machines" aria-current="page">All assemblies</a><a href="#isa">Instructions</a><a href="#program-keys">Program keys</a></nav>
     </div>
   </header>
   <main class="shell" id="lab">
     <section class="intro">
       <div>
-        <h1>Assembly, version by version.</h1>
-        <p>Choose a machine and a program. Run the saved machine code or modify its solution and assemble it again.</p>
+        <h1>Assembly Studio dashboard</h1>
+        <p>Explore 20 teaching profiles from basic arithmetic to graphs and recursive programs, plus two comparison machines.</p>
       </div>
-      <a class="button wave-link" href="./wave2-catalog.json" download>Download all programs</a>
+      <button class="button wave-link" id="get-all-datasets" type="button" disabled>Download all programs</button>
+    </section>
+    <section id="machines" class="machine-board" aria-label="Choose an assembly target">
+      <div class="panel family-board">
+        <h2>ASJ32</h2>
+        <p>Wave 2 &middot; 5 to 50 instructions</p>
+        <div id="asj-cards" class="machine-grid" role="group" aria-label="ASJ32 profiles"></div>
+      </div>
+      <div class="panel family-board">
+        <h2>CPS32</h2>
+        <p>Wave 1 &middot; 8 to 31 instructions</p>
+        <div id="cps-cards" class="machine-grid" role="group" aria-label="CPS32 profiles"></div>
+      </div>
+      <div class="panel family-board baseline-board">
+        <h2>Comparison machines</h2>
+        <div id="baseline-cards" class="machine-grid baseline-grid" role="group" aria-label="Comparison machines"></div>
+      </div>
     </section>
     <section class="panel lesson-select" aria-label="Choose a version and program">
       <label for="machine">Machine version<select id="machine" disabled></select></label>
       <label for="program">Program<select id="program" disabled></select></label>
       <p id="target-description"></p>
     </section>
-    <section class="lab-frame" aria-label="Program and emulator">
+    <section class="panel lab-section" id="isa" tabindex="-1" aria-labelledby="isa-title">
+      <div class="panel-top"><div><h2 id="isa-title">Instruction set</h2><p id="isa-size"></p></div></div>
+      <p class="reference-note">Each row is one encoded instruction word. The highlighted bits are the opcode. Register numbers and operands can change the rest of the word.</p>
+      <div class="table-scroll instruction-scroll">
+        <table><thead><tr><th scope="col">Binary word</th><th scope="col">Mnemonic and opcode</th><th scope="col">What it does</th></tr></thead><tbody id="instruction-rows"></tbody></table>
+      </div>
+    </section>
+    <section class="panel lab-section" id="program-keys" aria-labelledby="keys-title">
+      <div class="panel-top"><div><h2 id="keys-title">Program keys</h2><p>Pick a key to load its inputs and run the saved machine code.</p></div></div>
+      <div class="key-banks">
+        <section><h3>Mini-programs</h3><div id="mini-keys" class="key-grid"></div></section>
+        <section id="maxi-bank" hidden><h3>Maxi-programs</h3><div id="maxi-keys" class="key-grid"></div></section>
+      </div>
+    </section>
+    <section class="lab-frame" id="workspace" tabindex="-1" aria-label="Program and emulator">
       <div class="runbar" id="wave-actions">
         <button id="run-binary" type="button" class="button primary" disabled>Run saved binary</button>
         <button id="execute-edit" type="button" class="button" disabled>Compile &amp; run</button>
@@ -70,10 +100,6 @@
       <div class="table-scroll trace-scroll">
         <table><thead><tr><th scope="col">Step</th><th scope="col">PC</th><th scope="col">Instruction</th><th scope="col">Word</th><th scope="col">Writes</th></tr></thead><tbody id="vm-trace"></tbody></table>
       </div>
-    </section>
-    <section class="panel lab-section" id="isa" aria-labelledby="isa-title">
-      <div class="panel-top"><div><h2 id="isa-title">Instruction set</h2><p id="isa-size"></p></div></div>
-      <ul id="isa-ops" class="ops-list"></ul>
     </section>
     <section class="panel lab-section" aria-labelledby="suite-title">
       <div class="panel-top"><div><h2 id="suite-title">Program dataset</h2><p id="suite-summary">Select a version to see the full compatible dataset.</p></div><div class="suite-actions"><button id="get-dataset" class="text-button" type="button" disabled>Download this dataset</button><button id="run-suite" class="button" type="button" disabled>Verify all programs</button></div></div>

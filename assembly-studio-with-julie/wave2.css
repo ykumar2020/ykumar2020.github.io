@@ -39,3 +39,45 @@
 
 
 .suite-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+.machine-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.family-board{padding:14px}
+.family-board>p,.reference-note{margin:.4rem 0 .75rem;color:var(--muted);font-size:.86rem;line-height:1.4}
+.family-board h2,.lab-section h2{font-size:1.1rem}
+.baseline-board{grid-column:1/-1}
+.baseline-board h2{margin-bottom:.7rem}
+.machine-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.baseline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.machine-card{display:grid;min-width:0;min-height:62px;gap:5px;align-content:center;text-align:left;
+  padding:.55rem .6rem;border:1px solid var(--line);border-radius:8px;background:#121c2b}
+.machine-card strong{font:700 .91rem var(--mono)}
+.machine-card small{font-size:.73rem;color:var(--muted);overflow-wrap:anywhere}
+.machine-card:hover,.machine-card[aria-pressed=true]{border-color:var(--teal)}
+.machine-card[aria-pressed=true]{background:#26434a;color:#e8fff9}
+.reference-note{padding:0 16px;margin:.7rem 0}
+.instruction-scroll{max-height:390px}
+.instruction-scroll table{min-width:510px}
+.instruction-scroll th{position:sticky;top:0;z-index:1;background:#172638}
+.instruction-scroll td{vertical-align:top}
+.instruction-scroll code{font:600 .8rem var(--mono);white-space:nowrap}
+.instruction-bits{letter-spacing:.035em}
+.instruction-bits mark{background:#265251;color:#a2f6e0;padding:2px 3px}
+.opcode-value{display:block;color:var(--muted);margin-top:4px;font:.73rem var(--mono)}
+.key-banks{display:flex;flex-direction:column;gap:12px;padding:14px 16px 17px}
+.key-banks h3{font-size:.82rem;color:var(--muted);margin:0 0 7px}
+.key-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:7px}
+.program-key{text-align:left;line-height:1.3;min-height:46px;background:#243248;border:1px solid #4a5f77;
+  box-shadow:0 2px 0 #141e2d;border-radius:6px;padding:.45rem .55rem;font-weight:640;font-size:.82rem}
+.program-key[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.program-key:hover:not(:disabled){border-color:var(--teal)}
+#isa,#program-keys,#workspace{scroll-margin-top:12px}
+@media(max-width:980px){
+  .machine-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .baseline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .machine-board{grid-template-columns:minmax(0,1fr)}
+  .machine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .instruction-bits{letter-spacing:0}
+}
+

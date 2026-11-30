@@ -1,11 +1,17 @@
+import {cps32Catalog,cps32Reference,executeCps32} from "./cps32-dashboard.mjs";
 
 const $ = (id) => document.getElementById(id);
 const selectTarget = $("machine");
 const selectProgram = $("program");
 const editor = $("solution");
 const status = $("lab-status");
-const actions = ["run-binary","execute-edit","step-binary","reset-binary","restore-solution","get-binary","run-suite","get-dataset"];
+const actions = ["run-binary","execute-edit","step-binary","reset-binary","restore-solution","get-binary","run-suite","get-dataset","get-all-datasets"];
 const programs = new Map();
+const MAXI = new Set(["nested-matrix-traversal", "recursive-stack-frames", "linked-records", "stack-and-circular-queue",
+  "binary-tree-inorder", "insertion-sort", "graph-bfs-and-dfs"]);
+const groupFor = (t) => t.family === "cps32" ? "cps32" : t.number ? "asj32" : t.id;
+let reference;
+let cards = [];
 const targets = new Map();
 const pending = new Map();
 let worker;
@@ -36,6 +42,8 @@ function setBusy(value) {
   selectTarget.disabled = value || targets.size === 0;
   selectProgram.disabled = value || !ready;
   editor.disabled = value || !ready;
+  for (const card of cards) card.disabled = value;
+  document.querySelectorAll(".program-key").forEach(key => { key.disabled = value; });
   document.querySelectorAll("[name='editor-mode']").forEach(input => { input.disabled = value || !ready; });
   if (ready) {
     const blocked = editorMode === "source" && activeProgram.language !== "assembly" &&
@@ -69,7 +77,8 @@ function makeWorker() {
   return next;
 }
 
-function request(action,target,program,text) {
+async function request(action,target,program,text) {
+  if (target.family === "cps32") return executeCps32(action,target,program,text);
   worker ??= makeWorker();
   const id = ++requestId;
   return new Promise((resolve,reject) => {
@@ -184,6 +193,9 @@ function updateProgram() {
   fillEditor();
   clearRun();
   renderBinary(p.binary);
+  for (const key of document.querySelectorAll(".program-key")) {
+    key.setAttribute("aria-pressed", String(key.dataset.program === p.id));
+  }
   tell("Ready");
   setBusy(false);
   const url = new URL(location.href);
@@ -222,14 +234,105 @@ function populateSuite() {
   $("suite-summary").textContent = activeTarget.examples.length + " compatible programs with archived inputs and expected results.";
 }
 
+function renderInstructions() {
+  const width = activeTarget.number ? 6 : activeTarget.id === "lc3" ? 4 : 5;
+  const instructions = activeTarget.instructions;
+  $("isa-title").textContent = activeTarget.label+" instruction set";
+  $("isa-size").textContent = instructions.length+" instruction groups · "+activeTarget.registers+" registers · "+
+    activeTarget.wordBits+"-bit words · "+width+" opcode bits";
+  const family = reference[groupFor(activeTarget)];
+  const tbody = $("instruction-rows");
+  tbody.replaceChildren();
+  const fragment = document.createDocumentFragment();
+  for (const name of instructions) {
+    const detail = family[name];
+    if (!detail) throw new Error("Instruction data missing for "+name);
+    const row = document.createElement("tr");
+    row.dataset.instruction = name;
+    const bits = document.createElement("code");
+    bits.className = "instruction-bits";
+    bits.setAttribute("aria-label",detail.binary);
+    const opBits = document.createElement("mark");
+    opBits.textContent = detail.binary.slice(0,detail.opcodeBits);
+    bits.append(opBits,document.createTextNode(" "+detail.binary.slice(detail.opcodeBits)));
+    const binary = row.insertCell();
+    binary.append(bits);
+    elements(binary,[detail.hex],"small");
+    binary.lastChild.className = "opcode-value";
+    const assembly = row.insertCell();
+    elements(assembly,[detail.sample],"code");
+    elements(assembly,[name+" · opcode "+detail.opcode],"small");
+    assembly.lastChild.className = "opcode-value";
+    elements(row,[detail.comment]);
+    fragment.append(row);
+  }
+  tbody.append(fragment);
+}
+
+function navigateTo(id) {
+  const section = $(id);
+  section.focus({preventScroll:true});
+  section.scrollIntoView({block:"start",behavior:"instant"});
+}
+
+function buildCards() {
+  cards = [];
+  for (const t of targets.values()) {
+    const group = t.number ? "asj-cards" : t.family==="cps32" ? "cps-cards" : "baseline-cards";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "machine-card";
+    button.dataset.target = t.id;
+    button.setAttribute("aria-pressed","false");
+    button.setAttribute("aria-controls","isa");
+    elements(button,[t.number || t.family==="cps32" ? t.label.split(" ").at(-1) : t.label],"strong");
+    elements(button,[t.instructions.length+(t.id==="lc3" ? " opcode groups" : " instructions")],"small");
+    button.title = t.description;
+    button.addEventListener("click",() => {
+      selectTarget.value = t.id;
+      updateTarget();
+      navigateTo("isa");
+    });
+    $(group).append(button);
+    cards.push(button);
+  }
+}
+
+function populateKeys() {
+  const mini=$("mini-keys"),maxi=$("maxi-keys");
+  mini.replaceChildren();
+  maxi.replaceChildren();
+  for (const id of activeTarget.examples) {
+    const program = programs.get(id);
+    const key = document.createElement("button");
+    key.type="button";
+    key.className="program-key";
+    key.dataset.program=id;
+    key.setAttribute("aria-pressed","false");
+    key.textContent=program.title;
+    key.title=program.inputs;
+    key.addEventListener("click",() => {
+      selectProgram.value = id;
+      updateProgram();
+      navigateTo("workspace");
+      $("run-binary").focus({preventScroll:true});
+      void operate("run");
+    });
+    (program.tier==="maxi"||MAXI.has(id) ? maxi : mini).append(key);
+  }
+  $("maxi-bank").hidden = maxi.childElementCount===0;
+}
+
 function updateTarget(preferred) {
   activeTarget = targets.get(selectTarget.value);
   $("target-description").textContent = activeTarget.description;
-  $("isa-size").textContent = activeTarget.instructions.length+" canonical instruction groups · "+activeTarget.registers+" registers · "+activeTarget.wordBits+"-bit words";
-  $("isa-ops").replaceChildren();
-  elements($("isa-ops"),activeTarget.instructions,"li");
+  for (const card of cards) {
+    card.setAttribute("aria-pressed",String(card.dataset.target===activeTarget.id));
+  }
+  renderInstructions();
   selectProgram.replaceChildren(...activeTarget.examples.map(id => makeOption(id,programs.get(id).title)));
   if (activeTarget.examples.includes(preferred)) selectProgram.value = preferred;
+  populateKeys();
   populateSuite();
   updateProgram();
 }
@@ -326,14 +429,24 @@ $("restore-solution").addEventListener("click",() => {
 $("get-binary").addEventListener("click",download);
 $("run-suite").addEventListener("click",verifySuite);
 $("get-dataset").addEventListener("click",downloadDataset);
+$("get-all-datasets").addEventListener("click",()=> {
+  const data={targets:[...targets.values()],programs:[...programs.values()]};
+  downloadUrl(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"assembly-studio-all-programs.json");
+});
 
 try {
-  const response = await fetch("./wave2-catalog.json");
-  if (!response.ok) throw new Error("Could not load the program catalog.");
-  const catalog = await response.json();
-  catalog.examples.forEach(p => programs.set(p.id,p));
-  catalog.targets.forEach(t => targets.set(t.id,t));
-  selectTarget.replaceChildren(...catalog.targets.map(t => makeOption(t.id,t.label)));
+  const [catalogResponse, guideResponse] = await Promise.all([
+    fetch("./wave2-catalog.json"),fetch("./instruction-words.json"),
+  ]);
+  if (!catalogResponse.ok || !guideResponse.ok) throw new Error("Could not load the program catalog or reference words.");
+  const catalog = await catalogResponse.json();
+  reference = await guideResponse.json();
+  reference.cps32=cps32Reference(reference);
+  const cps=cps32Catalog();
+  [...catalog.examples,...cps.programs].forEach(p => programs.set(p.id,p));
+  [...catalog.targets.filter(t=>t.number),...cps.targets,...catalog.targets.filter(t=>!t.number)].forEach(t=>targets.set(t.id,t));
+  buildCards();
+  selectTarget.replaceChildren(...[...targets.values()].map(t=>makeOption(t.id,t.label)));
   const params = new URL(location.href).searchParams;
   if (targets.has(params.get("target"))) selectTarget.value = params.get("target");
   updateTarget(params.get("program"));
