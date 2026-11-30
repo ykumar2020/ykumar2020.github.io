@@ -1,3 +1,4 @@
+import {addMatrixExamples,mountCapabilityMatrix} from "./capability-matrix.mjs";
 import {cps32Catalog,cps32Reference,executeCps32} from "./cps32-dashboard.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -11,7 +12,7 @@ const MAXI = new Set(["nested-matrix-traversal", "recursive-stack-frames", "link
   "binary-tree-inorder", "insertion-sort", "graph-bfs-and-dfs"]);
 const groupFor = (t) => t.family === "cps32" ? "cps32" : t.number ? "asj32" : t.id;
 let reference;
-let cards = [];
+let matrix;
 const targets = new Map();
 const pending = new Map();
 let worker;
@@ -42,7 +43,7 @@ function setBusy(value) {
   selectTarget.disabled = value || targets.size === 0;
   selectProgram.disabled = value || !ready;
   editor.disabled = value || !ready;
-  for (const card of cards) card.disabled = value;
+  matrix?.setBusy(value);
   document.querySelectorAll(".program-key").forEach(key => { key.disabled = value; });
   document.querySelectorAll("[name='editor-mode']").forEach(input => { input.disabled = value || !ready; });
   if (ready) {
@@ -238,7 +239,7 @@ function renderInstructions() {
   const width = activeTarget.number ? 6 : activeTarget.id === "lc3" ? 4 : 5;
   const instructions = activeTarget.instructions;
   $("isa-title").textContent = activeTarget.label+" instruction set";
-  $("isa-size").textContent = instructions.length+" instruction groups · "+activeTarget.registers+" registers · "+
+  $("isa-size").textContent = "Showing all "+instructions.length+" instruction groups · "+activeTarget.registers+" registers · "+
     activeTarget.wordBits+"-bit words · "+width+" opcode bits";
   const family = reference[groupFor(activeTarget)];
   const tbody = $("instruction-rows");
@@ -275,29 +276,6 @@ function navigateTo(id) {
   section.scrollIntoView({block:"start",behavior:"instant"});
 }
 
-function buildCards() {
-  cards = [];
-  for (const t of targets.values()) {
-    const group = t.number ? "asj-cards" : t.family==="cps32" ? "cps-cards" : "baseline-cards";
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "machine-card";
-    button.dataset.target = t.id;
-    button.setAttribute("aria-pressed","false");
-    button.setAttribute("aria-controls","isa");
-    elements(button,[t.number || t.family==="cps32" ? t.label.split(" ").at(-1) : t.label],"strong");
-    elements(button,[t.instructions.length+(t.id==="lc3" ? " opcode groups" : " instructions")],"small");
-    button.title = t.description;
-    button.addEventListener("click",() => {
-      selectTarget.value = t.id;
-      updateTarget();
-      navigateTo("isa");
-    });
-    $(group).append(button);
-    cards.push(button);
-  }
-}
-
 function populateKeys() {
   const mini=$("mini-keys"),maxi=$("maxi-keys");
   mini.replaceChildren();
@@ -326,9 +304,7 @@ function populateKeys() {
 function updateTarget(preferred) {
   activeTarget = targets.get(selectTarget.value);
   $("target-description").textContent = activeTarget.description;
-  for (const card of cards) {
-    card.setAttribute("aria-pressed",String(card.dataset.target===activeTarget.id));
-  }
+  matrix.select(activeTarget);
   renderInstructions();
   selectProgram.replaceChildren(...activeTarget.examples.map(id => makeOption(id,programs.get(id).title)));
   if (activeTarget.examples.includes(preferred)) selectProgram.value = preferred;
@@ -435,17 +411,30 @@ $("get-all-datasets").addEventListener("click",()=> {
 });
 
 try {
-  const [catalogResponse, guideResponse] = await Promise.all([
-    fetch("./wave2-catalog.json"),fetch("./instruction-words.json"),
+  const [catalogResponse, guideResponse, extrasResponse] = await Promise.all([
+    fetch("./wave2-catalog.json"),fetch("./instruction-words.json"),fetch("./matrix-examples.json"),
   ]);
-  if (!catalogResponse.ok || !guideResponse.ok) throw new Error("Could not load the program catalog or reference words.");
+  if (!catalogResponse.ok || !guideResponse.ok || !extrasResponse.ok) {
+    throw new Error("Could not load the program catalog or reference words.");
+  }
   const catalog = await catalogResponse.json();
   reference = await guideResponse.json();
   reference.cps32=cps32Reference(reference);
   const cps=cps32Catalog();
   [...catalog.examples,...cps.programs].forEach(p => programs.set(p.id,p));
   [...catalog.targets.filter(t=>t.number),...cps.targets,...catalog.targets.filter(t=>!t.number)].forEach(t=>targets.set(t.id,t));
-  buildCards();
+  addMatrixExamples(targets,programs,await extrasResponse.json());
+  matrix=mountCapabilityMatrix({targets,programs,onMachine(target) {
+    selectTarget.value=target.id;
+    updateTarget();
+    navigateTo("isa");
+  },onRun(target,program) {
+    selectTarget.value=target.id;
+    updateTarget(program.id);
+    navigateTo("workspace");
+    $("run-binary").focus({preventScroll:true});
+    void operate(program.language==="english" ? "compile" : "run");
+  }});
   selectTarget.replaceChildren(...[...targets.values()].map(t=>makeOption(t.id,t.label)));
   const params = new URL(location.href).searchParams;
   if (targets.has(params.get("target"))) selectTarget.value = params.get("target");

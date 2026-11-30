@@ -22,37 +22,44 @@
     <section class="intro">
       <div>
         <h1>Assembly Studio dashboard</h1>
-        <p>Explore 20 teaching profiles from basic arithmetic to graphs and recursive programs, plus two comparison machines.</p>
+        <p>Compare what each machine can do and run a verified program from the matrix.</p>
       </div>
       <button class="button wave-link" id="get-all-datasets" type="button" disabled>Download all programs</button>
     </section>
-    <section id="machines" class="machine-board" aria-label="Choose an assembly target">
-      <div class="panel family-board">
-        <h2>ASJ32</h2>
-        <p>Wave 2 &middot; 5 to 50 instructions</p>
-        <div id="asj-cards" class="machine-grid" role="group" aria-label="ASJ32 profiles"></div>
+    <section class="panel capability-matrix" id="machines" aria-labelledby="matrix-title">
+      <div class="panel-top matrix-toolbar">
+        <div>
+          <h2 id="matrix-title">Machine capabilities</h2>
+          <p>Choose a machine name to open its full instruction set.</p>
+        </div>
+        <div class="matrix-controls">
+          <div class="matrix-views" role="group" aria-label="Operation groups">
+            <button class="button matrix-view" type="button" data-matrix-view="core" aria-pressed="true">Core</button>
+            <button class="button matrix-view" type="button" data-matrix-view="advanced" aria-pressed="false">Advanced</button>
+          </div>
+          <label for="matrix-family">Machines
+            <select id="matrix-family">
+              <option value="all">All machines</option>
+              <option value="asj32">ASJ32</option>
+              <option value="cps32">CPS32</option>
+              <option value="baselines">Comparison machines</option>
+            </select>
+          </label>
+        </div>
       </div>
-      <div class="panel family-board">
-        <h2>CPS32</h2>
-        <p>Wave 1 &middot; 8 to 31 instructions</p>
-        <div id="cps-cards" class="machine-grid" role="group" aria-label="CPS32 profiles"></div>
-      </div>
-      <div class="panel family-board baseline-board">
-        <h2>Comparison machines</h2>
-        <div id="baseline-cards" class="machine-grid baseline-grid" role="group" aria-label="Comparison machines"></div>
+      <p class="reference-note" id="matrix-legend"><strong>Try</strong> runs a verified example. <span aria-hidden="true">&mdash;</span> A dash means no example has been verified for that machine and operation.</p>
+      <div class="table-scroll matrix-scroll" role="region" aria-label="Scrollable machine capabilities" tabindex="0">
+        <table class="matrix-table" aria-describedby="matrix-legend">
+          <caption class="sr-only">Verified programs by machine and operation</caption>
+          <thead id="matrix-head"><tr><th scope="col">Machine</th><th scope="col">Operations</th></tr></thead>
+          <tbody id="matrix-body"><tr><td colspan="2">Loading verified examples&hellip;</td></tr></tbody>
+        </table>
       </div>
     </section>
     <section class="panel lesson-select" aria-label="Choose a version and program">
       <label for="machine">Machine version<select id="machine" disabled></select></label>
       <label for="program">Program<select id="program" disabled></select></label>
       <p id="target-description"></p>
-    </section>
-    <section class="panel lab-section" id="isa" tabindex="-1" aria-labelledby="isa-title">
-      <div class="panel-top"><div><h2 id="isa-title">Instruction set</h2><p id="isa-size"></p></div></div>
-      <p class="reference-note">Each row is one encoded instruction word. The highlighted bits are the opcode. Register numbers and operands can change the rest of the word.</p>
-      <div class="table-scroll instruction-scroll">
-        <table><thead><tr><th scope="col">Binary word</th><th scope="col">Mnemonic and opcode</th><th scope="col">What it does</th></tr></thead><tbody id="instruction-rows"></tbody></table>
-      </div>
     </section>
     <section class="panel lab-section" id="program-keys" aria-labelledby="keys-title">
       <div class="panel-top"><div><h2 id="keys-title">Program keys</h2><p>Pick a key to load its inputs and run the saved machine code.</p></div></div>
@@ -99,6 +106,13 @@
       <div class="panel-top"><div><h2 id="trace-title">Execution trace</h2><p id="trace-summary">No steps recorded.</p></div></div>
       <div class="table-scroll trace-scroll">
         <table><thead><tr><th scope="col">Step</th><th scope="col">PC</th><th scope="col">Instruction</th><th scope="col">Word</th><th scope="col">Writes</th></tr></thead><tbody id="vm-trace"></tbody></table>
+      </div>
+    </section>
+    <section class="panel lab-section" id="isa" tabindex="-1" aria-labelledby="isa-title">
+      <div class="panel-top"><div><h2 id="isa-title">Instruction set</h2><p id="isa-size"></p></div></div>
+      <p class="reference-note">All instructions are listed below. Each row shows an encoded word with the opcode bits highlighted.</p>
+      <div class="table-scroll instruction-scroll" role="region" aria-label="Full instruction table" tabindex="0">
+        <table><thead><tr><th scope="col">Binary word</th><th scope="col">Mnemonic and opcode</th><th scope="col">What it does</th></tr></thead><tbody id="instruction-rows"></tbody></table>
       </div>
     </section>
     <section class="panel lab-section" aria-labelledby="suite-title">
