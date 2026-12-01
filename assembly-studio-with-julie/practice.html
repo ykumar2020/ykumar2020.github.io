@@ -46,9 +46,10 @@
           <option value="assignment">Current assignment</option>
           <option value="version">Entire practice version</option>
         </select>
+        <button class="button primary" id="open-graded-report" type="button" disabled aria-haspopup="dialog">Create graded PDF</button>
         <button class="button" id="download-activity" type="button" disabled aria-describedby="activity-count activity-help">Download Canvas log (.txt)</button>
         <p id="activity-count">No activity recorded yet.</p>
-        <p id="activity-help">Download your attempts and emulator results, then upload the file to your Canvas assignment.</p>
+        <p id="activity-help">Upload the one-page results PDF to Canvas. The activity log includes the full checked questions, answers, and emulator results.</p>
       </section>
     </div>
     <div class="practice-layout">
@@ -124,6 +125,27 @@
         </details>
       </div>
     </div>
+    <dialog id="graded-report" class="practice-report-dialog" aria-labelledby="report-title" aria-describedby="report-rule">
+      <form id="report-form">
+        <h2 id="report-title">Graded results</h2>
+        <p id="report-scope"></p>
+        <p id="report-grade" class="practice-report-score"></p>
+        <p id="report-cases" class="practice-report-score" hidden></p>
+        <p id="report-rule">A correct answer earns one point when checked before revealing its explanation. Hints and retries are allowed. LC-3 case results are listed separately.</p>
+        <div class="practice-report-identity">
+          <label for="report-name">Student name</label>
+          <input type="text" id="report-name" required maxlength="80" autocomplete="off" autofocus>
+          <label for="report-id">Student ID</label>
+          <input type="text" id="report-id" required maxlength="40" autocomplete="off" spellcheck="false">
+        </div>
+        <p>The browser adds your name and ID to the PDF.</p>
+        <p id="report-status" class="practice-feedback" role="status"></p>
+        <div class="practice-actions">
+          <button class="button primary" id="report-download" type="submit">Download one-page PDF</button>
+          <button class="button quiet" id="report-close" type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
     <noscript><p class="practice-feedback">Enable JavaScript to load the practice versions and run LC-3.</p></noscript>
   </main>
   <footer class="footer"><div class="shell"><span>Assembly Studio with Julie</span><a href="./wave2.html">Machine comparison</a></div></footer>

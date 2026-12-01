@@ -3,6 +3,8 @@ import {createPracticeActivity,formatPracticeActivity} from "./practice-activity
 import {binaryQuestions,divisionQuestions,extraCreditQuestions} from "./practice-labs.mjs";
 import {warmupQuestions} from "./practice-warmup.mjs";
 import {mountPracticeLab} from "./practice-lc3.mjs";
+import {buildPracticeGrade} from "./practice-grading.mjs";
+import {createPracticeReportPdf} from "./practice-report-pdf.mjs";
 
 const assignments = [
   {id:"exam",title:"Final exam review",build:examQuestions},
@@ -20,6 +22,7 @@ let version = choices.includes(Number(params.get("version"))) ? Number(params.ge
 let topic = Math.max(0,assignments.findIndex(entry=>entry.id === params.get("topic")));
 let position = 0;
 let sections;
+let preparedReport;
 
 function active() {
   return sections[topic].questions[position];
@@ -55,13 +58,15 @@ function scopedEntries() {
 }
 
 function updateActivityControl() {
-  const count = scopedEntries().reduce((total,event)=>total+(event.count ?? 1),0);
+  const entries = scopedEntries();
+  const count = entries.reduce((total,event)=>total+(event.count ?? 1),0);
   $("download-activity").disabled = count === 0;
+  $("open-graded-report").disabled = !entries.some(event=>event.kind === "quiz-check" || event.kind === "cases");
   const scope = scopeIsVersion() ? "this version" : "this assignment";
   $("activity-count").textContent = count ? count+" recorded "+(count === 1 ? "action" : "actions")+" for "+scope+"." :
     "No activity recorded for "+scope+" yet.";
   if (!activity.persistent) {
-    $("activity-help").textContent = "Download before refreshing this tab. Then upload the file to your Canvas assignment.";
+    $("activity-help").textContent = "Download before refreshing this tab. Upload the one-page results PDF to Canvas.";
   }
 }
 
@@ -78,31 +83,96 @@ function recordActivity(event) {
   updateActivityControl();
 }
 
-function downloadActivity() {
-  const entries = scopedEntries();
-  if (!entries.length) return;
+function reportScope() {
   const entireVersion = scopeIsVersion();
   const selected = sections[topic];
-  const included = entireVersion ? sections : [selected];
-  const checked = new Set(entries.filter(entry=>entry.kind === "quiz-check").map(entry=>entry.topicId+"/"+entry.questionId));
-  const text = formatPracticeActivity({
+  return {
     version,
     scopeTitle:entireVersion ? "Entire practice version" : selected.title,
-    sections:included.map(section=>({
+    sections:entireVersion ? sections : [selected],
+    entries:scopedEntries(),
+    exportedAt:new Date().toISOString(),
+    filename:"assembly-studio-v"+version+(entireVersion ? "" : "-"+selected.id),
+  };
+}
+
+function downloadFile(blob,filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function downloadActivity() {
+  const scope = reportScope();
+  const {entries} = scope;
+  if (!entries.length) return;
+  const checked = new Set(entries.filter(entry=>entry.kind === "quiz-check").map(entry=>entry.topicId+"/"+entry.questionId));
+  const text = formatPracticeActivity({
+    ...scope,
+    grade:buildPracticeGrade(scope),
+    sections:scope.sections.map(section=>({
       title:section.title,
       total:section.questions.length,
       checked:section.questions.filter(question=>checked.has(section.id+"/"+question.id)).length,
       solved:section.questions.filter(question=>activity.attempts.get(keyFor(section,question))?.status === "correct").length,
     })),
-    entries,
-    exportedAt:new Date().toISOString(),
   });
-  const url = URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "assembly-studio-v"+version+(entireVersion ? "" : "-"+selected.id)+"-activity.txt";
-  link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  downloadFile(new Blob([text],{type:"text/plain;charset=utf-8"}),scope.filename+"-activity.txt");
+}
+
+function openGradedReport() {
+  const scope = reportScope();
+  const grade = buildPracticeGrade(scope);
+  if (!grade.quiz.checked && !grade.coding.total) return;
+  preparedReport = {grade,filename:scope.filename+"-results.pdf"};
+  $("report-scope").textContent = "Version "+grade.version+" · "+grade.scopeTitle;
+  const quiz = grade.quiz;
+  $("report-grade").textContent = "Quiz score "+quiz.earned+" / "+quiz.total+" ("+quiz.percent+"%) · "+quiz.checked+" checked";
+  const cases = $("report-cases");
+  cases.hidden = !grade.coding.total;
+  cases.textContent = "LC-3 cases "+grade.coding.passed+" / "+grade.coding.total+" passed";
+  $("graded-report").showModal();
+}
+
+async function downloadGradedReport(event) {
+  event.preventDefault();
+  if (!preparedReport) return;
+  const identity = {};
+  for (const key of ["name","id"]) {
+    const input = $("report-"+key);
+    identity[key] = input.value.trim();
+    if (!identity[key]) {
+      input.setCustomValidity("Enter your student "+(key === "id" ? "ID" : "name")+".");
+      input.reportValidity();
+      return;
+    }
+  }
+  const {grade,filename} = preparedReport;
+  const button = $("report-download");
+  const status = $("report-status");
+  button.disabled = true;
+  status.dataset.tone = "";
+  status.textContent = "Creating the one-page PDF…";
+  try {
+    const pdf = await createPracticeReportPdf(grade,identity);
+    downloadFile(pdf,filename);
+    $("graded-report").close();
+  } catch (error) {
+    status.dataset.tone = "retry";
+    status.textContent = "Could not create the PDF. "+error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function resetReportForm() {
+  $("report-form").reset();
+  for (const key of ["name","id"]) $("report-"+key).setCustomValidity("");
+  $("report-status").textContent = "";
+  preparedReport = undefined;
 }
 
 function button(label,className) {
@@ -304,6 +374,8 @@ $("question-form").addEventListener("submit",event=>{
   recordActivity({
     kind:"quiz-check",
     label:"Checked quiz answer",
+    answer:value,
+    correct:status === "correct",
     lines:["Answer entered: "+value,"Result: "+(status === "correct" ? "Correct" : "Incorrect")],
   });
 });
@@ -322,5 +394,10 @@ $("reveal-answer").addEventListener("click",()=>{
 });
 $("activity-scope").addEventListener("change",updateActivityControl);
 $("download-activity").addEventListener("click",downloadActivity);
+$("open-graded-report").addEventListener("click",openGradedReport);
+$("report-form").addEventListener("submit",downloadGradedReport);
+$("report-form").addEventListener("input",event=>event.target.setCustomValidity(""));
+$("report-close").addEventListener("click",()=>$("graded-report").close());
+$("graded-report").addEventListener("close",resetReportForm);
 
 switchVersion(version,params.get("question"));

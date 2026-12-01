@@ -118,6 +118,7 @@ export function mountPracticeLab(record=()=>{}) {
   let program;
   let machine;
   let loadId;
+  let sourceKind;
   let loadCount = 0;
 
   function tell(message="",tone="") {
@@ -142,6 +143,7 @@ export function mountPracticeLab(record=()=>{}) {
     program = undefined;
     machine = undefined;
     loadId = undefined;
+    sourceKind = undefined;
     $("lab-state").hidden = true;
     $("lab-registers").replaceChildren();
     trace.replaceChildren();
@@ -245,9 +247,10 @@ export function mountPracticeLab(record=()=>{}) {
     invalidate();
     const attemptId = new Date().toISOString()+" #"+(++loadCount);
     const source = editor.value;
+    const kind = source === lab.source ? "example" : source === lab.starter ? "challenge starter" : "edited";
     const context = [
       "LC-3 profile: "+(lab.profile ?? "v04"),
-      "Source: "+(source === lab.source ? "example" : source === lab.starter ? "challenge starter" : "edited"),
+      "Source: "+kind,
       ...inputObservations(selectedFixture(),input.value),
     ];
     try {
@@ -264,6 +267,7 @@ export function mountPracticeLab(record=()=>{}) {
       return;
     }
     loadId = attemptId;
+    sourceKind = kind;
     record({kind:"assemble",label:"Assembled and loaded",loadId,source,
       lines:["Load "+loadId,...context,...machineObservations(machine,"Paused before the first instruction.")]});
   });
@@ -337,6 +341,7 @@ export function mountPracticeLab(record=()=>{}) {
     }
     tell(passed+" of "+fixtures.length+" cases passed using the assignment inputs.",passed === fixtures.length ? "correct" : "retry");
     record({kind:"cases",label:"Check cases",loadId,
+      caseScore:{passed,total:fixtures.length,sourceKind},
       lines:["Load "+loadId,labStatus.textContent,...observations]});
   });
   return {open};

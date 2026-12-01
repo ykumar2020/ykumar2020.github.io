@@ -99,7 +99,7 @@ function indented(lines,prefix="    ") {
   return lines.flatMap(line=>readable(line).split("\n").map(part=>prefix+part));
 }
 
-export function formatPracticeActivity({version,scopeTitle,sections,entries,exportedAt=new Date()}) {
+export function formatPracticeActivity({version,scopeTitle,sections,entries,grade,exportedAt=new Date()}) {
   const lines = [
     "Assembly Studio with Julie",
     "Canvas activity log",
@@ -113,6 +113,28 @@ export function formatPracticeActivity({version,scopeTitle,sections,entries,expo
   ];
   for (const {title,total,checked,solved} of sections) {
     lines.push("  "+singleLine(title)+" — "+checked+" of "+total+" checked, "+solved+" solved");
+  }
+  if (grade) {
+    const quiz = grade.quiz;
+    lines.push("","Practice grade",
+      "  Quiz "+quiz.earned+" / "+quiz.total+" ("+quiz.percent+"%)",
+      "  Correct answers checked before revealing the explanation earn one point.");
+    if (grade.coding.total) {
+      lines.push("  LC-3 cases "+grade.coding.passed+" / "+grade.coding.total+" passed");
+      for (const check of grade.coding.checks) {
+        lines.push("    "+singleLine(check.title)+" — "+check.passed+" / "+check.total+" passed ("+singleLine(check.sourceKind)+")");
+      }
+    }
+    if (grade.answers.length) {
+      lines.push("","Checked questions and answers");
+      for (const answer of grade.answers) {
+        lines.push("","  "+singleLine(answer.topicTitle+" / "+answer.questionTitle),
+          ...indented([answer.prompt]));
+        if (answer.code) lines.push("    Code or data",...indented([answer.code],"      "));
+        lines.push("    Student answer: "+singleLine(answer.answer),
+          "    "+singleLine(answer.status)+" — "+answer.earned+" / 1 point");
+      }
+    }
   }
   lines.push("","Recorded activity");
   if (entries.length === 0) lines.push("  No activity recorded in this scope.");
