@@ -11,25 +11,33 @@
   <script type="module" src="./wave2.mjs"></script>
 </head>
 <body class="wave2">
-  <a class="skip-link" href="#machines">Skip to assembly choices</a>
+  <a class="skip-link" id="wave-skip" href="#machines">Skip to assembly choices</a>
   <header class="masthead">
     <div class="mast-inner">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JL</span><span>Assembly Studio<span class="brand-detail"> with Julie</span></span></a>
-      <nav aria-label="Studio"><a href="./">Original simulator</a><a href="#machines" aria-current="page">All assemblies</a><a href="#isa">Instructions</a><a href="#program-keys">Program keys</a></nav>
+      <nav aria-label="Studio">
+        <a href="./">Original simulator</a>
+        <a class="dashboard-only" href="#machines" aria-current="page">All assemblies</a>
+        <a class="dashboard-only" href="#isa">Instructions</a>
+        <a class="dashboard-only" href="#program-keys">Program keys</a>
+        <a id="lesson-back" href="./wave2.html#machines" hidden>Machine comparison</a>
+      </nav>
     </div>
   </header>
   <main class="shell" id="lab">
-    <section class="intro">
+    <p id="route-notice" class="panel route-notice" role="alert" hidden></p>
+    <section class="intro dashboard-only">
       <div>
         <h1>Assembly Studio dashboard</h1>
         <p>Compare 66 teaching profiles and machines. Select a profile to open its instruction set and PDF card.</p>
       </div>
       <div class="suite-actions">
+        <a class="button wave-link" href="./wave2.html?lesson=repeated-addition">Open repeated-addition lesson</a>
         <a class="button wave-link" id="get-all-cards" href="./cards/all.pdf" download>Download all instruction cards</a>
         <button class="button wave-link" id="get-all-datasets" type="button" disabled>Download all programs</button>
       </div>
     </section>
-    <section class="panel capability-matrix" id="machines" aria-labelledby="matrix-title">
+    <section class="panel capability-matrix dashboard-only" id="machines" aria-labelledby="matrix-title">
       <div class="panel-top matrix-toolbar">
         <div>
           <h2 id="matrix-title">Machine capabilities</h2>
@@ -70,59 +78,99 @@
         </table>
       </div>
     </section>
-    <section class="panel lesson-select" aria-label="Choose a version and program">
+    <section class="panel lesson-select dashboard-only" aria-label="Choose a version and program">
       <label for="machine">Machine version<select id="machine" disabled></select></label>
       <label for="program">Program<select id="program" disabled></select></label>
       <p id="target-description"></p>
     </section>
-    <section class="panel lab-section" id="program-keys" aria-labelledby="keys-title">
+    <section class="panel lab-section dashboard-only" id="program-keys" aria-labelledby="keys-title">
       <div class="panel-top"><div><h2 id="keys-title">Program keys</h2><p>Pick a key to load its inputs and run the saved machine code.</p></div></div>
       <div class="key-banks">
         <section><h3>Mini-programs</h3><div id="mini-keys" class="key-grid"></div></section>
         <section id="maxi-bank" hidden><h3>Maxi-programs</h3><div id="maxi-keys" class="key-grid"></div></section>
       </div>
     </section>
-    <section class="lab-frame" id="workspace" tabindex="-1" aria-label="Program and emulator">
-      <div class="runbar" id="wave-actions">
-        <button id="run-binary" type="button" class="button primary" disabled>Run saved binary</button>
-        <button id="execute-edit" type="button" class="button" disabled>Compile &amp; run</button>
-        <button id="step-binary" type="button" class="button" disabled>Step</button>
-        <button id="reset-binary" type="button" class="button quiet" disabled>Reset</button>
-        <output id="lab-status" class="status" role="status" aria-live="polite">Loading program catalog</output>
+    <section class="pilot-intro" id="lesson-intro" tabindex="-1" aria-labelledby="lesson-title" hidden>
+      <p class="pilot-architecture">ASJ32 V01 · 32-bit words</p>
+      <h1 id="lesson-title">Multiply with repeated addition</h1>
+      <p class="pilot-objective">Use a running total and a countdown to multiply two positive integers, then explain how the branch decides when to stop.</p>
+      <div class="pilot-context">
+        <section class="panel pilot-card" aria-labelledby="roles-title">
+          <h2 id="roles-title">Register roles</h2>
+          <dl class="pilot-roles">
+            <div><dt>R0</dt><dd>Running total</dd></div>
+            <div><dt>R1</dt><dd>Additions remaining</dd></div>
+            <div><dt>R2</dt><dd>Value added each time</dd></div>
+            <div><dt>R3</dt><dd>Change applied to the count each time</dd></div>
+          </dl>
+        </section>
+        <section class="panel pilot-card" aria-labelledby="inputs-title">
+          <h2 id="inputs-title">Input assumption</h2>
+          <p>The program sets its inputs with <code>MOVI</code>. The count in <code>R1</code> must start positive because the loop adds before it tests the count.</p>
+        </section>
       </div>
+      <section class="panel pilot-card pilot-prediction" aria-labelledby="prediction-title" aria-describedby="lesson-binding">
+        <h2 id="prediction-title">Predict before you run</h2>
+        <p>Read the original example in the editor. Predict <code>R0</code> and <code>R1</code> after the first loop iteration, the final output, and how many instructions will execute. Use Step to check your prediction.</p>
+      </section>
+      <p id="lesson-binding" class="pilot-binding" role="status" aria-live="polite">Checking the original example.</p>
+    </section>
+    <section class="lab-frame" id="workspace" tabindex="-1" aria-label="Program and emulator">
       <div class="bench">
         <section class="panel lab-program" aria-labelledby="program-title">
           <div class="panel-top"><div><h2 id="program-title">Program</h2><p id="program-profile"></p></div></div>
-          <dl class="fixture"><div><dt>Inputs</dt><dd id="program-inputs"></dd></div><div><dt>Expected result</dt><dd id="program-expected">—</dd></div></dl>
+          <dl class="fixture dashboard-only"><div><dt>Inputs</dt><dd id="program-inputs"></dd></div><div><dt>Saved example result</dt><dd id="program-expected">&mdash;</dd></div></dl>
           <fieldset class="source-mode">
             <legend class="sr-only">Edit view</legend>
             <label><input name="editor-mode" value="source" type="radio" checked> Source</label>
             <label><input name="editor-mode" value="assembly" type="radio"> Assembly</label>
           </fieldset>
-          <label for="solution" class="sr-only">Program solution</label>
+          <label for="solution" class="sr-only">Program editor</label>
           <textarea id="solution" spellcheck="false" autocomplete="off" autocapitalize="off" rows="15" disabled></textarea>
+          <div class="execution-controls">
+            <p id="execution-architecture" class="execution-architecture">Loading machine details</p>
+            <p id="source-revision" class="source-revision">No source loaded.</p>
+            <div class="runbar" id="wave-actions" role="group" aria-label="Execution controls">
+              <button id="execute-edit" type="button" class="button primary" disabled>Assemble &amp; load</button>
+              <button id="step-binary" type="button" class="button" disabled>Step</button>
+              <button id="run-loaded" type="button" class="button" disabled>Run</button>
+              <button id="reset-binary" type="button" class="button quiet" disabled>Reset execution</button>
+            </div>
+            <output id="lab-status" class="status" role="status" aria-live="polite">Loading program catalog</output>
+          </div>
           <div class="panel-foot">
-            <button type="button" id="restore-solution" class="text-button" disabled>Restore solution</button>
+            <button type="button" id="restore-solution" class="text-button" disabled>Restore example</button>
+            <button id="run-binary" type="button" class="text-button dashboard-only" disabled>Run saved binary (reference example)</button>
             <button type="button" id="get-binary" class="text-button" disabled>Download binary</button>
           </div>
           <details class="listing-panel"><summary>Encoded bytes</summary><pre id="machine-code">Select a program.</pre></details>
         </section>
         <section class="panel lab-state" aria-labelledby="state-title">
           <div class="panel-top"><div><h2 id="state-title">Emulator state</h2><p id="run-comparison">Run or step to inspect the machine.</p></div><strong id="vm-steps">0 steps</strong></div>
-          <dl class="fixture state-summary"><div><dt>Observed result</dt><dd id="vm-output">—</dd></div><div><dt>PC</dt><dd id="vm-pc">—</dd></div><div><dt>Flags</dt><dd id="vm-flags">—</dd></div></dl>
+          <dl class="fixture state-summary"><div><dt>Observed result</dt><dd id="vm-output">&mdash;</dd></div><div><dt>PC</dt><dd id="vm-pc">&mdash;</dd></div><div><dt>Flags</dt><dd id="vm-flags">&mdash;</dd></div></dl>
+          <dl class="execution-details">
+            <div><dt>Current instruction</dt><dd id="current-instruction">&mdash;</dd></div>
+            <div><dt>Changed state</dt><dd id="changed-state">&mdash;</dd></div>
+            <div><dt>Branch decision</dt><dd id="branch-explanation">&mdash;</dd></div>
+          </dl>
           <pre id="vm-console" hidden></pre>
           <div id="vm-registers" class="registers lab-registers" aria-label="Registers"></div>
-          <details open><summary>Memory near PC</summary><pre id="vm-memory">—</pre></details>
+          <details open><summary>Memory near PC</summary><pre id="vm-memory">&mdash;</pre></details>
         </section>
       </div>
     </section>
     <section class="panel lab-section" aria-labelledby="trace-title">
       <div class="panel-top"><div><h2 id="trace-title">Execution trace</h2><p id="trace-summary">No steps recorded.</p></div></div>
-      <div class="table-scroll trace-scroll">
+      <div class="table-scroll trace-scroll" role="region" aria-label="Scrollable execution trace" tabindex="0">
         <table><thead><tr><th scope="col">Step</th><th scope="col">PC</th><th scope="col">Instruction</th><th scope="col">Word</th><th scope="col">Writes</th></tr></thead><tbody id="vm-trace"></tbody></table>
       </div>
     </section>
-    <section class="panel lab-section" id="isa" tabindex="-1" aria-labelledby="isa-title">
+    <section class="panel pilot-card pilot-followup lab-section" id="lesson-followup" aria-labelledby="followup-title" hidden>
+      <h2 id="followup-title">Explain and modify</h2>
+      <p><strong>Explain.</strong> Which instruction sets the flags that <code>BR NZ</code> uses, and why does the branch eventually fall through? Cite one taken branch and the final branch in your trace.</p>
+      <p><strong>Modify.</strong> In the original example, change <code>MOVI r2, 5</code> to <code>MOVI r2, 6</code>. Predict the new output. Assemble and load, then run and compare with your prediction.</p>
+    </section>
+    <section class="panel lab-section dashboard-only" id="isa" tabindex="-1" aria-labelledby="isa-title">
       <div class="panel-top">
         <div><h2 id="isa-title">Instruction set</h2><p id="isa-size"></p></div>
         <a class="button wave-link" id="get-instruction-card" download hidden>Download instruction card</a>
@@ -132,7 +180,7 @@
         <table><thead><tr><th scope="col">Binary word</th><th scope="col">Mnemonic and opcode</th><th scope="col">What it does</th></tr></thead><tbody id="instruction-rows"></tbody></table>
       </div>
     </section>
-    <section class="panel lab-section" aria-labelledby="suite-title">
+    <section class="panel lab-section dashboard-only" aria-labelledby="suite-title">
       <div class="panel-top"><div><h2 id="suite-title">Program dataset</h2><p id="suite-summary">Select a version to see the full compatible dataset.</p></div><div class="suite-actions"><button id="get-dataset" class="text-button" type="button" disabled>Download this dataset</button><button id="run-suite" class="button" type="button" disabled>Verify all programs</button></div></div>
       <div class="table-scroll">
         <table><thead><tr><th scope="col">Program</th><th scope="col">Inputs</th><th scope="col">Expected result</th><th scope="col">Verify</th></tr></thead><tbody id="suite-rows"></tbody></table>

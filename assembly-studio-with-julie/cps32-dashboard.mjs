@@ -1,5 +1,5 @@
 
-import { assemble, binaryImage, ISA_ENCODING, Machine, PROFILES } from "./cps32.mjs";
+import { assemble, binaryImage, disassemble, ISA_ENCODING, Machine, PROFILES } from "./cps32.mjs";
 import { LESSONS } from "./cps32-lessons.mjs";
 
 const extra = [
@@ -24,7 +24,12 @@ function asBase64(data) {
   }
   return btoa(raw);
 }
-let current;
+const STEP_LIMIT=10000;
+const loadActions=new Set(["load","assemble-load","compile-load"]);
+const loadedActions=new Set([...loadActions,"step-loaded","run-loaded","reset-loaded"]);
+const legacyActions=new Set(["assemble","compile","reset","run","step"]);
+let legacy;
+let loaded;
 
 function load(target, program, binary, origin) {
   const data=Uint8Array.from(atob(binary),ch=>ch.charCodeAt(0));
@@ -36,7 +41,7 @@ function load(target, program, binary, origin) {
   const words=new Map();
   for (let i=0;i<data.length;i+=4) words.set(origin+i/4,view.getUint32(i,false));
   const machine=new Machine({architecture:"CPS32",encoding:ISA_ENCODING,profileId:target.cpsProfile,origin,words,listing:[]},
-    {input:program.input,maxSteps:10000});
+    {input:program.input,maxSteps:STEP_LIMIT});
   if (target.extension) machine.available=new Set(target.instructions);
   return machine;
 }
@@ -77,37 +82,72 @@ export function cps32Catalog() {
   return {targets,programs};
 }
 
-export function executeCps32(action,target,program,text) {
-  const key=target.id+"/"+program.id;
-  if (action!=="step" || current?.key!==key) {
-    let binary=program.binary, origin=program.origin, assembly=program.assembly;
-    if (action==="assemble") {
-      const p=assemble(text,target.cpsProfile);
-      if (target.extension) {
-        const enabled=new Set(target.instructions);
-        for (const record of p.listing) {
-          if (record.kind!=="instruction") continue;
-          const opcode=/^BR[NZP]*$/.test(record.op) ? "BR" : record.op;
-          if (!enabled.has(opcode)) throw new Error(opcode+" is unavailable in "+target.label+".");
-        }
+function newExecution(action,target,program,text,session) {
+  let {binary,origin,assembly}=program;
+  if (action==="compile-load") throw new Error("CPS32 uses assembly. Choose Assembly and load the source.");
+  if (action==="assemble" || action==="assemble-load") {
+    const assembled=assemble(text,target.cpsProfile);
+    if (target.extension) {
+      const enabled=new Set(target.instructions);
+      for (const record of assembled.listing) {
+        if (record.kind!=="instruction") continue;
+        const opcode=/^BR[NZP]*$/.test(record.op) ? "BR" : record.op;
+        if (!enabled.has(opcode)) throw new Error(opcode+" is unavailable in "+target.label+".");
       }
-      binary=asBase64(binaryImage(p));
-      origin=p.origin;
-      assembly=text;
     }
-    current={key,binary,assembly,machine:load(target,program,binary,origin)};
+    binary=asBase64(binaryImage(assembled));
+    origin=assembled.origin;
+    assembly=text;
   }
-  const {machine,binary,assembly}=current;
-  if (action==="step") machine.step();
-  const state=action==="run"||action==="assemble" ? machine.run() : machine.snapshot();
-  if (state.error) throw new Error(state.error);
+  const machine=load(target,program,binary,origin);
+  return {key:target.id+"/"+program.id,target,program,binary,origin,assembly,machine,session};
+}
+
+export function executeCps32(action,target,program,text,session) {
+  const key=target.id+"/"+program.id;
+  const usingLoaded=loadedActions.has(action);
+  if (usingLoaded) {
+    if (typeof session!=="string" || !session) throw new Error("Load the source before using the execution controls.");
+    if (text?.length>32000) throw new Error("Limit source to 32,000 characters.");
+    if (loadActions.has(action)) {
+      loaded=newExecution(action,target,program,text,session);
+    } else if (loaded?.session!==session || loaded.key!==key) {
+      throw new Error("The loaded image is no longer available. Assemble or restore the example.");
+    } else if (action==="reset-loaded") {
+      loaded.machine=load(loaded.target,loaded.program,loaded.binary,loaded.origin);
+    }
+  } else {
+    if (!legacyActions.has(action)) throw new Error("Unknown simulation action.");
+    if (action!=="step" || legacy?.key!==key) legacy=newExecution(action,target,program,text);
+  }
+  const {machine,binary,assembly}=usingLoaded ? loaded : legacy;
+  if (action==="step" || action==="step-loaded" && machine.steps<STEP_LIMIT && !machine.error) {
+    try {
+      machine.step();
+    } catch (error) {
+      if (!usingLoaded) throw error;
+    }
+  }
+  const run=action==="run" || action==="assemble" || action==="run-loaded";
+  const state=run ? machine.run() : machine.snapshot();
+  const limitReached=state.steps>=STEP_LIMIT && !state.halted;
+  if (state.error && !usingLoaded) throw new Error(state.error);
   const start=Math.min(Math.max(0,state.pc-3),machine.memory.length-8);
   const memory=Array.from({length:8},(_,i)=>({address:start+i,word:machine.memory[start+i]}));
   const trace=state.trace.map(t=>({step:t.step,pc:t.address,instruction:t.op,
     word:t.word.toString(16).padStart(8,"0"),
     register_changes:Object.fromEntries(t.registers.map(r=>[r.index,r.value])),
+    register_before:Object.fromEntries(t.registers.map(r=>[r.index,r.before])),
     memory_changes:Object.fromEntries(t.writes.map(w=>[w.address,w.value]))}));
+  let currentInstruction=null;
+  if (!state.halted) {
+    const word=machine.memory[state.pc];
+    const text=disassemble(word,state.pc);
+    currentInstruction={pc:state.pc,instruction:text.split(" ")[0],text,word:word.toString(16).padStart(8,"0")};
+  }
   return {...state,output:nums(state.output),console:"",flags:{condition:state.cc},
-    trace,memory,binary,assembly};
+    trace,memory,binary,assembly,session:usingLoaded ? session : null,
+    currentInstruction,lastFlagsWriter:null,limitReached,stepLimit:STEP_LIMIT,
+    fault:limitReached ? null : state.error};
 }
 

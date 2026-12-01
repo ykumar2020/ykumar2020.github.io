@@ -17,7 +17,7 @@
 .wave2 pre{margin:0;padding:10px 16px;overflow:auto;font:.83rem/1.55 var(--mono)}
 #machine-code{max-height:240px;white-space:pre-wrap;overflow-wrap:anywhere}
 #vm-steps{font:.85rem var(--mono);color:var(--teal);white-space:nowrap}
-.lab-registers{padding:10px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lab-registers{padding:10px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px}
 .lab-registers div{display:grid;gap:4px;background:#121c2b;padding:8px;border:1px solid var(--rule);border-radius:6px;min-width:0;color:var(--muted);font:.72rem var(--mono)}
 .lab-registers strong{color:var(--ink);overflow-wrap:anywhere}
 .lab-section{margin:12px 0}
@@ -28,6 +28,149 @@
 .wave2 td[data-result=passed],#run-comparison[data-result=passed]{color:var(--teal)}
 .wave2 td[data-result=failed],#run-comparison[data-result=failed]{color:var(--error)}
 .wave2 footer{margin-top:26px}
+
+.wave2[data-pilot-lesson] .dashboard-only {
+  display: none;
+}
+
+.route-notice {
+  border-color: var(--error);
+  color: var(--error);
+  margin: 12px 0;
+  padding: 10px 16px;
+  overflow-wrap: anywhere;
+}
+
+.pilot-intro {
+  margin: clamp(20px, 4vw, 48px) 0 16px;
+  scroll-margin-top: 12px;
+}
+
+.pilot-architecture,
+.execution-architecture {
+  color: var(--teal);
+  font: 700 .88rem/1.4 var(--mono);
+}
+
+.pilot-intro h1 {
+  margin: 4px 0 8px;
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+
+.pilot-objective {
+  max-width: 68ch;
+  margin: 0 0 16px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.pilot-context {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pilot-card {
+  padding: 12px 16px;
+}
+
+.pilot-card p {
+  margin: .45rem 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.pilot-roles {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  margin: .5rem 0 0;
+  gap: .45rem 1rem;
+}
+
+.pilot-roles div {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  gap: .5rem;
+}
+
+.pilot-roles dt {
+  color: var(--teal);
+  font: 700 .9rem/1.5 var(--mono);
+}
+
+.pilot-roles dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.pilot-prediction {
+  border-left: 3px solid var(--teal);
+}
+
+.pilot-binding {
+  color: var(--muted);
+  font-size: .85rem;
+  margin: 8px 0 0;
+}
+
+.pilot-binding[data-eligible="false"] {
+  color: var(--accent);
+}
+
+.execution-controls {
+  padding: 10px 14px;
+}
+
+.execution-architecture,
+.source-revision {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.source-revision {
+  color: var(--muted);
+  font-size: .84rem;
+}
+
+.execution-controls .runbar {
+  margin: 0 0 6px;
+}
+
+.execution-controls .status {
+  margin: 0;
+  width: 100%;
+  line-height: 1.4;
+}
+
+.execution-details {
+  margin: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.execution-details div {
+  margin: .25rem 0 .55rem;
+}
+
+.execution-details dt {
+  color: var(--dim);
+  font-size: .74rem;
+  font-weight: 700;
+}
+
+.execution-details dd {
+  margin: .2rem 0 0;
+  font: .8rem/1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+#solution:focus-visible {
+  outline-offset: -3px;
+}
+
 @media(max-width:700px){
   .wave2 .intro{align-items:flex-start;flex-direction:column}
   .wave2 .lesson-select{grid-template-columns:minmax(0,1fr)}
@@ -35,6 +178,10 @@
   .wave2 .status{margin-left:0;width:100%}
   .wave2 .mast-inner{align-items:flex-start;justify-content:center;flex-direction:column;padding:12px 0}
   .wave2 .masthead nav{gap:.85rem}
+  .pilot-context{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:480px){
+  .pilot-roles{grid-template-columns:minmax(0,1fr)}
 }
 
 
