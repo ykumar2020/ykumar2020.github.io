@@ -39,6 +39,17 @@
         <output id="score" for="progress">0 solved</output>
         <small>Progress stays in this tab.</small>
       </div>
+      <section class="practice-export" aria-labelledby="activity-label">
+        <h2 id="activity-label">Canvas submission</h2>
+        <label class="sr-only" for="activity-scope">Activity log scope</label>
+        <select id="activity-scope">
+          <option value="assignment">Current assignment</option>
+          <option value="version">Entire practice version</option>
+        </select>
+        <button class="button" id="download-activity" type="button" disabled aria-describedby="activity-count activity-help">Download Canvas log (.txt)</button>
+        <p id="activity-count">No activity recorded yet.</p>
+        <p id="activity-help">Download your attempts and emulator results, then upload the file to your Canvas assignment.</p>
+      </section>
     </div>
     <div class="practice-layout">
       <aside class="panel practice-topics" aria-labelledby="topic-label">

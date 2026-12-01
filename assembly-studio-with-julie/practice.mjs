@@ -1,4 +1,5 @@
 import {examQuestions} from "./practice-exam.mjs";
+import {createPracticeActivity,formatPracticeActivity} from "./practice-activity-log.mjs";
 import {binaryQuestions,divisionQuestions,extraCreditQuestions} from "./practice-labs.mjs";
 import {warmupQuestions} from "./practice-warmup.mjs";
 import {mountPracticeLab} from "./practice-lc3.mjs";
@@ -12,8 +13,8 @@ const assignments = [
 ];
 const choices = [1,2,3,4,5];
 const $ = id=>document.getElementById(id);
-const lab = mountPracticeLab();
-const history = new Map();
+const activity = createPracticeActivity(tabStorage());
+const lab = mountPracticeLab(recordActivity);
 const params = new URL(location.href).searchParams;
 let version = choices.includes(Number(params.get("version"))) ? Number(params.get("version")) : 1;
 let topic = Math.max(0,assignments.findIndex(entry=>entry.id === params.get("topic")));
@@ -33,7 +34,75 @@ function key() {
 }
 
 function attempt() {
-  return history.get(key()) ?? {value:"",status:""};
+  return activity.attempts.get(key()) ?? {value:"",status:""};
+}
+
+function tabStorage() {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+function scopeIsVersion() {
+  return $("activity-scope").value === "version";
+}
+
+function scopedEntries() {
+  const entries = activity.entries(version);
+  return scopeIsVersion() ? entries : entries.filter(event=>event.topicId === sections[topic].id);
+}
+
+function updateActivityControl() {
+  const count = scopedEntries().reduce((total,event)=>total+(event.count ?? 1),0);
+  $("download-activity").disabled = count === 0;
+  const scope = scopeIsVersion() ? "this version" : "this assignment";
+  $("activity-count").textContent = count ? count+" recorded "+(count === 1 ? "action" : "actions")+" for "+scope+"." :
+    "No activity recorded for "+scope+" yet.";
+  if (!activity.persistent) {
+    $("activity-help").textContent = "Download before refreshing this tab. Then upload the file to your Canvas assignment.";
+  }
+}
+
+function recordActivity(event) {
+  const section = sections[topic];
+  const question = active();
+  activity.add(version,{
+    ...event,
+    topicId:section.id,
+    topicTitle:section.title,
+    questionId:question.id,
+    questionTitle:question.title,
+  });
+  updateActivityControl();
+}
+
+function downloadActivity() {
+  const entries = scopedEntries();
+  if (!entries.length) return;
+  const entireVersion = scopeIsVersion();
+  const selected = sections[topic];
+  const included = entireVersion ? sections : [selected];
+  const checked = new Set(entries.filter(entry=>entry.kind === "quiz-check").map(entry=>entry.topicId+"/"+entry.questionId));
+  const text = formatPracticeActivity({
+    version,
+    scopeTitle:entireVersion ? "Entire practice version" : selected.title,
+    sections:included.map(section=>({
+      title:section.title,
+      total:section.questions.length,
+      checked:section.questions.filter(question=>checked.has(section.id+"/"+question.id)).length,
+      solved:section.questions.filter(question=>activity.attempts.get(keyFor(section,question))?.status === "correct").length,
+    })),
+    entries,
+    exportedAt:new Date().toISOString(),
+  });
+  const url = URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "assembly-studio-v"+version+(entireVersion ? "" : "-"+selected.id)+"-activity.txt";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 
 function button(label,className) {
@@ -75,7 +144,7 @@ function updateProgress() {
   let count = 0;
   let solved = 0;
   for (const section of sections) {
-    const done = section.questions.filter(q=>history.get(keyFor(section,q))?.status === "correct").length;
+    const done = section.questions.filter(q=>activity.attempts.get(keyFor(section,q))?.status === "correct").length;
     count += section.questions.length;
     solved += done;
     section.progress.textContent = done+"/"+section.questions.length;
@@ -96,7 +165,7 @@ function updateFeedback(status) {
 }
 
 function inputChanged(value) {
-  history.set(key(),{value,status:""});
+  activity.remember(key(),{value,status:""});
   updateFeedback("");
   updateProgress();
 }
@@ -175,6 +244,7 @@ function selectQuestion(nextTopic,nextPosition,focus=false) {
   $("prev-question").disabled = topic === 0 && position === 0;
   $("next-question").disabled = topic === sections.length-1 && position === section.questions.length-1;
   lab.open(question.lab,key());
+  updateActivityControl();
   const url = new URL(location.href);
   url.searchParams.set("version",version);
   url.searchParams.set("topic",section.id);
@@ -228,20 +298,29 @@ $("question-form").addEventListener("submit",event=>{
     return;
   }
   const status = isCorrect(value,active()) ? "correct" : "retry";
-  history.set(key(),{value,status});
+  activity.remember(key(),{value,status});
   updateFeedback(status);
   updateProgress();
+  recordActivity({
+    kind:"quiz-check",
+    label:"Checked quiz answer",
+    lines:["Answer entered: "+value,"Result: "+(status === "correct" ? "Correct" : "Incorrect")],
+  });
 });
 $("hint-button").addEventListener("click",event=>{
   const hint = $("hint");
   hint.hidden = !hint.hidden;
   event.target.textContent = hint.hidden ? "Show hint" : "Hide hint";
   event.target.setAttribute("aria-expanded",String(!hint.hidden));
+  if (!hint.hidden) recordActivity({kind:"hint",label:"Opened hint"});
 });
 $("reveal-answer").addEventListener("click",()=>{
   const current = attempt();
-  if (current.status !== "correct") history.set(key(),{value:current.value,status:"reviewed"});
+  if (current.status !== "correct") activity.remember(key(),{value:current.value,status:"reviewed"});
   updateFeedback(current.status === "correct" ? "correct" : "reviewed");
+  recordActivity({kind:"reveal",label:"Revealed explanation"});
 });
+$("activity-scope").addEventListener("change",updateActivityControl);
+$("download-activity").addEventListener("click",downloadActivity);
 
 switchVersion(version,params.get("question"));

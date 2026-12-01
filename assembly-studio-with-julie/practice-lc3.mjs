@@ -42,7 +42,67 @@ export function compilePracticeSource(text,lab) {
   return program;
 }
 
-export function mountPracticeLab() {
+function traceWrites(step) {
+  return [
+    ...step.registers.map(({index,value})=>"R"+index+"="+hex(value)),
+    ...step.writes.map(({address,value})=>"["+hex(address)+"]="+hex(value)),
+  ];
+}
+
+function sizeNote(value,limit) {
+  return value.length > limit ? " (first "+limit+" of "+value.length+" characters)" : "";
+}
+
+function consoleObservation(value) {
+  const limit = 256;
+  return JSON.stringify(value.slice(0,limit))+sizeNote(value,limit);
+}
+
+function diagnosticExcerpt(value) {
+  const limit = 512;
+  return value.slice(0,limit)+sizeNote(value,limit);
+}
+
+function inputObservations(fixture,input) {
+  const initialized = Object.entries(fixture.initialize ?? {}).map(([address,value])=>
+    hex(Number(address))+"="+hex(value));
+  return [
+    "Input case: "+fixture.label,
+    ...(initialized.length ? ["Initial memory: "+initialized.join(", ")] : []),
+    ...(input ? ["Console input: "+consoleObservation(input)] : []),
+  ];
+}
+
+function machineObservations(machine,status) {
+  return [
+    "State: "+status+" PC="+hex(machine.pc)+", CC="+machine.cc+
+      ", total instructions="+machine.steps+".",
+    "Registers: "+machine.registers.map((value,index)=>"R"+index+"="+hex(value)).join(", "),
+    "Console output: "+consoleObservation(machine.output),
+  ];
+}
+
+function traceObservations(machine,executed) {
+  const eventCount = executed+Number(Boolean(machine.last?.error));
+  if (!eventCount) return [];
+  const recent = machine.trace.slice(-Math.min(eventCount,12)).map(step=>{
+    const writes = traceWrites(step).join(", ");
+    const instruction = diagnosticExcerpt(step.source.trim() || step.op || "(no instruction)");
+    return "  "+hex(step.address)+" "+instruction+
+      " -> "+hex(step.nextPc)+" (CC "+step.ccBefore+" to "+step.ccAfter+")"+
+      (writes ? " writes "+writes : "")+(step.error ? " | "+diagnosticExcerpt(step.error) : "");
+  });
+  return ["Trace ("+recent.length+" of "+eventCount+" entries for this action):",...recent];
+}
+
+function memoryObservations(machine,checks) {
+  return Object.keys(checks?.memory ?? {}).map(key=>{
+    const address = Number(key);
+    return hex(address)+" = "+signed(machine.memory[address]);
+  });
+}
+
+export function mountPracticeLab(record=()=>{}) {
   const $ = id=>document.getElementById(id);
   const panel = $("coding-lab");
   const editor = $("code-editor");
@@ -57,6 +117,8 @@ export function mountPracticeLab() {
   let draftKey;
   let program;
   let machine;
+  let loadId;
+  let loadCount = 0;
 
   function tell(message="",tone="") {
     labStatus.textContent = message;
@@ -79,6 +141,7 @@ export function mountPracticeLab() {
   function invalidate(message,tone="") {
     program = undefined;
     machine = undefined;
+    loadId = undefined;
     $("lab-state").hidden = true;
     $("lab-registers").replaceChildren();
     trace.replaceChildren();
@@ -104,10 +167,7 @@ export function mountPracticeLab() {
     const fragment = document.createDocumentFragment();
     for (const step of machine.trace.slice(-12)) {
       const row = document.createElement("tr");
-      const writes = [
-        ...step.registers.map(({index,value})=>"R"+index+"="+hex(value)),
-        ...step.writes.map(({address,value})=>"["+hex(address)+"]="+hex(value)),
-      ];
+      const writes = traceWrites(step);
       for (const value of [hex(step.address),step.source,step.ccBefore+" → "+step.ccAfter,writes.join(", ") || "—"]) {
         row.insertCell().textContent = value;
       }
@@ -118,10 +178,13 @@ export function mountPracticeLab() {
     controls();
   }
 
-  function initialize() {
+  function selectedFixture() {
     const fixtures = practiceCases(lab);
-    const fixture = fixtures[select.selectedIndex] ?? fixtures[0];
-    machine = createPracticeMachine(program,fixture,input.value);
+    return fixtures[select.selectedIndex] ?? fixtures[0];
+  }
+
+  function initialize() {
+    machine = createPracticeMachine(program,selectedFixture(),input.value);
     renderMachine();
     tell("Loaded. Paused before the first instruction.");
   }
@@ -180,8 +243,15 @@ export function mountPracticeLab() {
   });
   $("lab-load").addEventListener("click",()=>{
     invalidate();
+    const attemptId = new Date().toISOString()+" #"+(++loadCount);
+    const source = editor.value;
+    const context = [
+      "LC-3 profile: "+(lab.profile ?? "v04"),
+      "Source: "+(source === lab.source ? "example" : source === lab.starter ? "challenge starter" : "edited"),
+      ...inputObservations(selectedFixture(),input.value),
+    ];
     try {
-      program = compilePracticeSource(editor.value,lab);
+      program = compilePracticeSource(source,lab);
       initialize();
       const rows = [...program.words].sort(([a],[b])=>a-b)
         .map(([address,value])=>hex(address)+"  "+value.toString(2).padStart(16,"0")+"  "+hex(value));
@@ -189,20 +259,30 @@ export function mountPracticeLab() {
       $("lab-words-panel").hidden = false;
     } catch (error) {
       invalidate("Could not load the program. "+error.message,"retry");
+      record({kind:"assembly-error",label:"Assembly failed",loadId:attemptId,source,
+        lines:["Load attempt "+attemptId,...context,"Error: "+diagnosticExcerpt(error.message)]});
+      return;
     }
+    loadId = attemptId;
+    record({kind:"assemble",label:"Assembled and loaded",loadId,source,
+      lines:["Load "+loadId,...context,...machineObservations(machine,"Paused before the first instruction.")]});
   });
   $("lab-reset").addEventListener("click",()=>{
     clearCases();
     initialize();
+    record({kind:"reset",label:"Reset execution",loadId,
+      lines:["Load "+loadId,...machineObservations(machine,"Paused before the first instruction.")]});
   });
 
   function advance(single) {
+    const start = machine.steps;
     try {
       if (single) machine.step();
       else machine.run(practiceStepLimit-machine.steps);
     } catch (error) {
       renderMachine();
       tell(error.message,"retry");
+      recordExecution(single,start,error.message);
       return;
     }
     renderMachine();
@@ -210,6 +290,14 @@ export function mountPracticeLab() {
     else if (machine.steps >= practiceStepLimit) tell("Instruction limit reached (10,000). Inspect the trace or reset.","retry");
     else if (machine.error) tell(machine.error,"retry");
     else tell("Paused.");
+    recordExecution(single,start,labStatus.textContent);
+  }
+
+  function recordExecution(single,start,status) {
+    const executed = machine.steps-start;
+    record({kind:single ? "step" : "run",label:single ? "Step" : "Run",loadId,
+      lines:["Load "+loadId,"Instructions executed in this action: "+executed,
+        ...machineObservations(machine,diagnosticExcerpt(status)),...traceObservations(machine,executed)]});
   }
 
   $("lab-step").addEventListener("click",()=>advance(true));
@@ -218,6 +306,7 @@ export function mountPracticeLab() {
     clearCases();
     results.hidden = false;
     const fixtures = practiceCases(lab);
+    const observations = [];
     let passed = 0;
     for (const fixture of fixtures) {
       const row = document.createElement("li");
@@ -227,20 +316,28 @@ export function mountPracticeLab() {
         const problems = trial.halted ? comparePracticeCase(trial,fixture.checks) :
           [trial.steps >= practiceStepLimit ? "Instruction limit reached (10,000)." : (trial.error || "The program did not halt.")];
         row.dataset.passed = String(problems.length === 0);
-        const memory = Object.keys(fixture.checks?.memory ?? {}).map(key=>{
-          const address = Number(key);
-          return hex(address)+" = "+signed(trial.memory[address]);
-        });
+        const memory = memoryObservations(trial,fixture.checks);
         const observation = memory.length ? " · "+memory.join(", ") : "";
         row.textContent = fixture.label+" — "+(problems.length ? problems.join(". ") : "passed in "+trial.steps+" instructions"+observation);
+        const registers = Object.keys(fixture.checks?.registers ?? {}).map(index=>
+          "R"+index+"="+hex(trial.registers[Number(index)]));
+        observations.push(...inputObservations(fixture,lab.input ?? ""),
+          (problems.length ? "Failed" : "Passed")+" after "+trial.steps+" instructions.",
+          ...problems.map(diagnosticExcerpt),
+          ...(memory.length ? ["Observed memory: "+memory.join(", ")] : []),
+          ...(registers.length ? ["Observed registers: "+registers.join(", ")] : []),
+          "Console output: "+consoleObservation(trial.output));
         if (!problems.length) passed++;
       } catch (error) {
         row.dataset.passed = "false";
         row.textContent = fixture.label+" — "+error.message;
+        observations.push(...inputObservations(fixture,lab.input ?? ""),"Case failed: "+diagnosticExcerpt(error.message));
       }
       results.append(row);
     }
     tell(passed+" of "+fixtures.length+" cases passed using the assignment inputs.",passed === fixtures.length ? "correct" : "retry");
+    record({kind:"cases",label:"Check cases",loadId,
+      lines:["Load "+loadId,labStatus.textContent,...observations]});
   });
   return {open};
 }
