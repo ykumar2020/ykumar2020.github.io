@@ -24,7 +24,10 @@
         <h1>Assembly Studio dashboard</h1>
         <p>Compare what each machine can do and run a verified program from the matrix.</p>
       </div>
-      <button class="button wave-link" id="get-all-datasets" type="button" disabled>Download all programs</button>
+      <div class="suite-actions">
+        <a class="button wave-link" id="get-all-cards" href="./cards/all.pdf" download>Download all instruction cards</a>
+        <button class="button wave-link" id="get-all-datasets" type="button" disabled>Download all programs</button>
+      </div>
     </section>
     <section class="panel capability-matrix" id="machines" aria-labelledby="matrix-title">
       <div class="panel-top matrix-toolbar">
@@ -109,7 +112,10 @@
       </div>
     </section>
     <section class="panel lab-section" id="isa" tabindex="-1" aria-labelledby="isa-title">
-      <div class="panel-top"><div><h2 id="isa-title">Instruction set</h2><p id="isa-size"></p></div></div>
+      <div class="panel-top">
+        <div><h2 id="isa-title">Instruction set</h2><p id="isa-size"></p></div>
+        <a class="button wave-link" id="get-instruction-card" download hidden>Download instruction card</a>
+      </div>
       <p class="reference-note">All instructions are listed below. Each row shows an encoded word with the opcode bits highlighted.</p>
       <div class="table-scroll instruction-scroll" role="region" aria-label="Full instruction table" tabindex="0">
         <table><thead><tr><th scope="col">Binary word</th><th scope="col">Mnemonic and opcode</th><th scope="col">What it does</th></tr></thead><tbody id="instruction-rows"></tbody></table>

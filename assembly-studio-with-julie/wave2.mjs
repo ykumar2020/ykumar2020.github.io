@@ -239,6 +239,10 @@ function renderInstructions() {
   const width = activeTarget.number ? 6 : activeTarget.id === "lc3" ? 4 : 5;
   const instructions = activeTarget.instructions;
   $("isa-title").textContent = activeTarget.label+" instruction set";
+  const cardLink = $("get-instruction-card");
+  cardLink.href = "./cards/" + encodeURIComponent(activeTarget.id) + ".pdf";
+  cardLink.setAttribute("aria-label", "Download " + activeTarget.label + " instruction card");
+  cardLink.hidden = false;
   $("isa-size").textContent = "Showing all "+instructions.length+" instruction groups · "+activeTarget.registers+" registers · "+
     activeTarget.wordBits+"-bit words · "+width+" opcode bits";
   const family = reference[groupFor(activeTarget)];
