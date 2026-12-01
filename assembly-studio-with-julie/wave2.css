@@ -109,7 +109,7 @@
 }
 
 .matrix-table {
-  --matrix-operation-width: 114px;
+  --matrix-operation-width: 83px;
   width: max(100%, calc(var(--matrix-machine-width) + var(--matrix-operation-count, 1) * var(--matrix-operation-width)));
   table-layout: fixed;
   border-collapse: separate;
@@ -120,6 +120,11 @@
 .matrix-table td {
   text-align: center;
   white-space: normal;
+}
+
+.matrix-table thead th:not(:first-child),
+.matrix-table td {
+  padding-inline: 4px;
 }
 
 .matrix-table thead th {
