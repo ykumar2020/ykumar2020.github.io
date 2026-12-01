@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice computer organization, binary tracing, and LC-3 programming in five versions with interactive feedback.">
+  <title>Assignment practice | Assembly Studio with Julie</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./practice.css">
+  <script type="module" src="./practice.mjs"></script>
+</head>
+<body class="practice-page">
+  <a class="skip-link" href="#question-title">Skip to question</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JL</span><span>Assembly Studio<span class="brand-detail"> with Julie</span></span></a>
+      <nav aria-label="Studio">
+        <a href="./">Simulator</a>
+        <a href="./wave2.html">Machine comparison</a>
+        <a href="./practice.html" aria-current="page">Assignment practice</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell practice-shell">
+    <section class="intro practice-intro">
+      <div>
+        <h1>Assignment practice</h1>
+        <p>Choose a version, predict what happens, and check your reasoning. Use the LC-3 editor where an exercise includes runnable code.</p>
+      </div>
+    </section>
+    <div class="practice-settings panel">
+      <div>
+        <h2 id="version-label">Practice version</h2>
+        <div class="practice-versions" role="group" aria-labelledby="version-label" id="versions"></div>
+      </div>
+      <div class="practice-progress">
+        <label for="progress">Solved in this version</label>
+        <progress id="progress" value="0" max="1"></progress>
+        <output id="score" for="progress">0 solved</output>
+        <small>Progress stays in this tab.</small>
+      </div>
+    </div>
+    <div class="practice-layout">
+      <aside class="panel practice-topics" aria-labelledby="topic-label">
+        <h2 id="topic-label">Assignments</h2>
+        <nav id="topics" aria-labelledby="topic-label"></nav>
+        <label for="question-select">Jump to a question</label>
+        <select id="question-select"></select>
+      </aside>
+      <div class="practice-content">
+        <article class="panel practice-card" aria-labelledby="question-title">
+          <p class="practice-position" id="question-position"></p>
+          <h2 id="question-title" tabindex="-1">Loading practice questions</h2>
+          <p id="question-prompt"></p>
+          <pre id="question-code" class="practice-code" hidden></pre>
+          <form id="question-form">
+            <div id="answer-fields"></div>
+            <div class="practice-actions">
+              <button class="button primary" id="check-answer" type="submit">Check answer</button>
+              <button class="button quiet" id="hint-button" type="button" aria-controls="hint" aria-expanded="false">Show hint</button>
+              <button class="text-button" id="reveal-answer" type="button">Reveal explanation</button>
+            </div>
+          </form>
+          <p id="hint" class="practice-feedback" hidden></p>
+          <p id="feedback" class="practice-feedback" role="status" aria-live="polite"></p>
+          <div class="practice-pager">
+            <button class="button quiet" id="prev-question" type="button">← Previous</button>
+            <button class="button" id="next-question" type="button">Next →</button>
+          </div>
+        </article>
+        <details class="panel practice-lab" id="coding-lab" hidden>
+          <summary>Try it in LC-3</summary>
+          <div class="practice-lab-body">
+            <p>LC-3 · 16-bit words. Assemble to load at the starting PC, then Step or Run. The trace shows what the emulator executed.</p>
+            <p id="lab-instructions" hidden></p>
+            <div class="practice-lab-inputs">
+              <label for="code-case" id="case-label" hidden>Input case<select id="code-case"></select></label>
+              <label for="code-input" id="input-label" hidden>Console input<input id="code-input" type="text" maxlength="100" autocomplete="off"></label>
+            </div>
+            <label for="code-editor">LC-3 assembly</label>
+            <textarea id="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" rows="11" maxlength="16000"></textarea>
+            <div class="practice-actions">
+              <button class="button primary" id="lab-load" type="button">Assemble &amp; load</button>
+              <button class="button" id="lab-step" type="button">Step</button>
+              <button class="button" id="lab-run" type="button">Run</button>
+              <button class="button quiet" id="lab-reset" type="button">Reset execution</button>
+              <button class="button" id="lab-test" type="button">Check cases</button>
+              <button class="text-button" id="lab-starter" type="button" hidden>Load coding challenge</button>
+              <button class="text-button" id="lab-restore" type="button">Restore example</button>
+            </div>
+            <p id="lab-status" class="practice-feedback" role="status" aria-live="polite"></p>
+            <div class="lab-observations">
+              <dl id="lab-state" class="practice-state" hidden>
+                <div><dt>PC</dt><dd id="lab-pc"></dd></div>
+                <div><dt>Condition code</dt><dd id="lab-cc"></dd></div>
+                <div><dt>Instructions</dt><dd id="lab-steps"></dd></div>
+                <div><dt>Console</dt><dd id="lab-output"></dd></div>
+              </dl>
+              <ul class="practice-registers" id="lab-registers" aria-label="Registers"></ul>
+            </div>
+            <ul id="lab-cases" class="lab-case-results" hidden></ul>
+            <details id="lab-trace-panel" hidden>
+              <summary>Recent execution trace</summary>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Recent LC-3 trace">
+                <table><thead><tr><th scope="col">Address</th><th scope="col">Instruction</th><th scope="col">Flags</th><th scope="col">Writes</th></tr></thead><tbody id="lab-trace"></tbody></table>
+              </div>
+            </details>
+            <details id="lab-words-panel" hidden>
+              <summary>Encoded 16-bit words</summary>
+              <pre id="lab-words" class="practice-code"></pre>
+            </details>
+          </div>
+        </details>
+      </div>
+    </div>
+    <noscript><p class="practice-feedback">Enable JavaScript to load the practice versions and run LC-3.</p></noscript>
+  </main>
+  <footer class="footer"><div class="shell"><span>Assembly Studio with Julie</span><a href="./wave2.html">Machine comparison</a></div></footer>
+</body>
+</html>

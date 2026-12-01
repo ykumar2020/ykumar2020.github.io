@@ -1,0 +1,127 @@
+.practice-shell { width: min(1120px, calc(100% - 40px)); padding-bottom: 28px; }
+.practice-intro { padding-bottom: 20px; }
+.practice-intro p { max-width: 65ch; }
+.practice-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-top: 2px solid #80654c;
+  margin-bottom: 14px;
+}
+.practice-settings h2, .practice-topics h2 { font-size: .9rem; margin: 0 0 8px; }
+.practice-versions { display: flex; flex-wrap: wrap; gap: 6px; }
+.practice-versions button { min-width: 43px; font: 650 .9rem var(--mono); }
+.practice-versions button[aria-pressed="true"] { background: #3a2e24; border-color: var(--accent); color: var(--accent); }
+.practice-progress {
+  display: grid;
+  grid-template-columns: minmax(100px, 148px) auto;
+  gap: 4px 10px;
+  align-items: center;
+  font-size: .85rem;
+  color: var(--muted);
+}
+.practice-progress label, .practice-progress small { grid-column: 1 / -1; }
+.practice-progress progress { width: 100%; accent-color: var(--teal); }
+.practice-progress output { font: 650 .85rem var(--mono); color: var(--teal); white-space: nowrap; }
+.practice-layout { display: grid; grid-template-columns: minmax(190px, 245px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.practice-topics { padding: 14px; }
+.practice-topics nav { display: grid; gap: 5px; margin-bottom: 14px; }
+.practice-topics nav button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: left;
+  background: #151f2e;
+}
+.practice-topics nav button[aria-pressed="true"] { border-color: #6eb2a6; background: #1f393c; color: #dcfff7; }
+.practice-topics nav button small { color: var(--muted); font: .75rem var(--mono); white-space: nowrap; }
+.practice-topics label { display: block; font-size: .83rem; color: var(--muted); margin-bottom: 5px; }
+.practice-topics select { width: 100%; min-width: 0; }
+.practice-content { min-width: 0; }
+.practice-card { padding: clamp(16px, 3vw, 29px); }
+.practice-position { margin: 0 0 7px; color: var(--teal); font: .85rem var(--mono); }
+#question-title { margin: 0; line-height: 1.2; font-size: clamp(1.34rem, 3vw, 1.9rem); }
+#question-prompt { white-space: pre-wrap; line-height: 1.55; overflow-wrap: anywhere; }
+.practice-code {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  background: #101926;
+  color: #dee9f7;
+  font: .89rem/1.55 var(--mono);
+  max-height: 330px;
+  overflow: auto;
+}
+.practice-options { border: 0; margin: 0; padding: 0; display: grid; gap: 7px; min-inline-size: 0; }
+.practice-option {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 44px;
+  padding: .45rem .65rem;
+  background: #141e2c;
+  border: 1px solid #364961;
+  border-radius: 7px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.practice-option:has(input:checked) { border-color: var(--teal); background: #203941; }
+.practice-option input { min-height: auto; accent-color: var(--teal); flex: 0 0 auto; }
+.practice-option:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+.practice-answer-label { display: block; margin-bottom: 6px; color: var(--muted); }
+.practice-text-answer { width: min(100%, 420px); }
+.practice-actions, .practice-pager { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.practice-actions { margin-top: 14px; }
+.practice-page .button, .practice-page .text-button, .practice-page select { min-height: 44px; }
+.practice-pager { justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 13px; margin-top: 14px; }
+.practice-feedback { color: var(--muted); margin: 12px 0 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.practice-feedback[data-tone="correct"] { color: var(--teal); }
+.practice-feedback[data-tone="retry"] { color: var(--error); }
+.practice-lab { margin-top: 14px; min-width: 0; }
+.practice-lab summary { padding: 12px 16px; font-weight: 700; color: var(--teal); cursor: pointer; }
+.practice-lab-body { padding: 2px 16px 16px; }
+.practice-lab-body p:first-child, #lab-instructions { color: var(--muted); line-height: 1.45; }
+.practice-lab-body label { color: var(--muted); display: grid; gap: 4px; font-size: .88rem; }
+.practice-lab-inputs { display: flex; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.practice-lab-inputs label { min-width: 0; flex: 1 1 210px; max-width: 350px; }
+#code-editor {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  border: 1px solid #465a70;
+  border-radius: 6px;
+  resize: vertical;
+  background: #101926;
+  padding: 12px;
+  font: .88rem/1.55 var(--mono);
+  white-space: pre;
+  tab-size: 4;
+}
+.practice-state, .practice-registers { display: grid; gap: 7px; margin: 10px 0; }
+.practice-state { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.practice-registers { grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); padding: 0; list-style: none; }
+.practice-state div, .practice-registers li { min-width: 0; background: #141e2c; padding: 7px; border-radius: 5px; }
+.practice-state dt { font-size: .74rem; color: var(--muted); }
+.practice-state dd, .practice-registers li { font: .8rem/1.45 var(--mono); overflow-wrap: anywhere; }
+.practice-state dd { margin: 4px 0 0; white-space: pre-wrap; }
+.lab-case-results { color: var(--muted); padding-left: 1.25rem; }
+.lab-case-results li { margin-top: 5px; overflow-wrap: anywhere; }
+.lab-case-results li[data-passed="true"] { color: var(--teal); }
+.lab-case-results li[data-passed="false"] { color: var(--error); }
+#lab-trace-panel, #lab-words-panel { border-top: 1px solid var(--rule); }
+#lab-trace-panel summary, #lab-words-panel summary { padding-left: 0; font-size: .88rem; }
+#lab-trace-panel .table-scroll { max-height: 280px; }
+#lab-trace-panel td { font: .78rem var(--mono); }
+.practice-page .footer { margin-top: 12px; }
+@media (max-width: 710px) {
+  .practice-shell { width: calc(100% - 24px); }
+  .practice-layout { grid-template-columns: minmax(0, 1fr); }
+  .practice-topics nav { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+  .practice-intro { padding-top: 25px; }
+}
