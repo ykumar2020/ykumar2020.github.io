@@ -41,6 +41,7 @@
 .suite-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 
 .capability-matrix {
+  --matrix-machine-width: 150px;
   margin-bottom: 12px;
 }
 
@@ -68,12 +69,48 @@
   color: #e8fff9;
 }
 
+.matrix-navigation,
+.matrix-pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.matrix-navigation {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+}
+
+.matrix-navigation .reference-note {
+  margin: 0;
+  padding: 0;
+}
+
+.matrix-pager {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: .82rem;
+  white-space: nowrap;
+}
+
+.matrix-pager button {
+  min-width: 40px;
+  min-height: 36px;
+  padding: .3rem;
+  font-size: 1.15rem;
+}
+
 .matrix-scroll {
-  overflow-x: auto;
+  max-height: min(65vh, 660px);
+  overflow: auto;
+  scroll-padding: 46px 0 0 var(--matrix-machine-width);
+  border-radius: 0 0 10px 10px;
 }
 
 .matrix-table {
-  min-width: 680px;
+  --matrix-operation-width: 114px;
+  width: max(100%, calc(var(--matrix-machine-width) + var(--matrix-operation-count, 1) * var(--matrix-operation-width)));
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -86,6 +123,10 @@
 }
 
 .matrix-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 46px;
   background: #20324a;
   color: var(--ink);
 }
@@ -95,10 +136,14 @@
   position: sticky;
   z-index: 1;
   left: 0;
-  width: 150px;
+  width: var(--matrix-machine-width);
   border-right: 1px solid var(--line);
   background: #152235;
   text-align: left;
+}
+
+.matrix-table thead th:first-child {
+  z-index: 3;
 }
 
 .matrix-table .matrix-family-row > * {
@@ -107,6 +152,12 @@
   color: var(--muted);
   text-align: left;
   font: 650 .8rem var(--mono);
+}
+
+.matrix-family-name {
+  position: sticky;
+  left: 11px;
+  display: inline-block;
 }
 
 .matrix-machine,
@@ -136,8 +187,10 @@
 }
 
 .matrix-try {
-  min-width: 50px;
+  min-width: 52px;
   min-height: 34px;
+  font-size: .95rem;
+  white-space: nowrap;
   border-color: #427870;
   background: #214645;
   color: #d5fff3;
@@ -182,8 +235,9 @@
 .program-key:hover:not(:disabled){border-color:var(--teal)}
 #isa,#program-keys,#workspace{scroll-margin-top:12px}
 @media(max-width:620px){
+  .capability-matrix{--matrix-machine-width:124px}
   .matrix-controls label{margin-left:0}
-  .matrix-table thead th:first-child,.matrix-table tbody tr:not(.matrix-family-row)>:first-child{width:124px}
-  .matrix-machine,.matrix-try{min-height:44px}
+  .matrix-machine,.matrix-try,.matrix-pager button{min-height:44px}
+  .matrix-pager button{min-width:44px}
   .instruction-bits{letter-spacing:0}
 }

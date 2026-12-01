@@ -37,7 +37,8 @@
         </div>
         <div class="matrix-controls">
           <div class="matrix-views" role="group" aria-label="Operation groups">
-            <button class="button matrix-view" type="button" data-matrix-view="core" aria-pressed="true">Core</button>
+            <button class="button matrix-view" type="button" data-matrix-view="all" aria-pressed="true">All 60</button>
+            <button class="button matrix-view" type="button" data-matrix-view="core" aria-pressed="false">Core</button>
             <button class="button matrix-view" type="button" data-matrix-view="advanced" aria-pressed="false">Advanced</button>
             <button class="button matrix-view" type="button" data-matrix-view="specialty" aria-pressed="false">Specialty</button>
           </div>
@@ -53,8 +54,15 @@
           </label>
         </div>
       </div>
-      <p class="reference-note" id="matrix-legend"><strong>Try</strong> runs a verified example. <span aria-hidden="true">&mdash;</span> A dash means no example has been verified for that machine and operation.</p>
-      <div class="table-scroll matrix-scroll" role="region" aria-label="Scrollable machine capabilities" tabindex="0">
+      <div class="matrix-navigation">
+        <p class="reference-note" id="matrix-legend">Select a symbol to run its example. Scroll right for more operations. A dash means there is no verified example.</p>
+        <div class="matrix-pager" role="group" aria-label="Scroll operations">
+          <span id="matrix-range"></span>
+          <button class="button" id="matrix-left" type="button" aria-controls="matrix-scroll" aria-label="Scroll to earlier operations" disabled>&larr;</button>
+          <button class="button" id="matrix-right" type="button" aria-controls="matrix-scroll" aria-label="Scroll to later operations" disabled>&rarr;</button>
+        </div>
+      </div>
+      <div class="table-scroll matrix-scroll" id="matrix-scroll" role="region" aria-label="Scrollable machine capabilities" tabindex="0">
         <table class="matrix-table" aria-describedby="matrix-legend">
           <caption class="sr-only">Verified programs by machine and operation</caption>
           <thead id="matrix-head"><tr><th scope="col">Machine</th><th scope="col">Operations</th></tr></thead>
