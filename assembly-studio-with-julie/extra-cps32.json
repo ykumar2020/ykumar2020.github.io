@@ -1,0 +1,1395 @@
+{
+  "targets": [
+    {
+      "id": "cps32-immediate-arithmetic",
+      "label": "CPS32 Immediate arithmetic",
+      "description": "Combine register addition with a signed literal adjustment.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "ADD",
+        "ADDI",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-immediate-arithmetic-adjust",
+        "cps32-immediate-arithmetic-subtotal"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-register-copies",
+      "label": "CPS32 Register copies",
+      "description": "Copy a register and observe that the copy has an independent value.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "MOV",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-register-copies-move",
+        "cps32-register-copies-preserve"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-signed-difference",
+      "label": "CPS32 Signed differences",
+      "description": "Subtract register values and reverse the sign of a negative difference.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "SUB",
+        "OUT",
+        "NEG"
+      ],
+      "examples": [
+        "cps32-signed-difference-gap",
+        "cps32-signed-difference-magnitude"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-counter-control",
+      "label": "CPS32 Counter control",
+      "description": "Change a counter by one and branch using the condition set by the update.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "BR",
+        "OUT",
+        "INC",
+        "DEC"
+      ],
+      "examples": [
+        "cps32-counter-control-adjust",
+        "cps32-counter-control-toward-zero"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-cyclic-arithmetic",
+      "label": "CPS32 Cyclic arithmetic",
+      "description": "Use the remainder to keep positive values in a repeating range.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "ADDI",
+        "MOD",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-cyclic-arithmetic-remainder",
+        "cps32-cyclic-arithmetic-clock"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-signed-division",
+      "label": "CPS32 Signed division",
+      "description": "Inspect truncation toward zero and check the quotient-remainder identity.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "ADD",
+        "MUL",
+        "DIV",
+        "MOD",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-signed-division-quotient",
+        "cps32-signed-division-recompose"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-product-loops",
+      "label": "CPS32 Product loops",
+      "description": "Calculate a native product and repeat multiplication with a count-down loop.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "MUL",
+        "BR",
+        "OUT",
+        "DEC"
+      ],
+      "examples": [
+        "cps32-product-loops-product",
+        "cps32-product-loops-factorial"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-flag-masks",
+      "label": "CPS32 Bit masks",
+      "description": "Extract, set, and clear selected bits with Boolean register operations.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "AND",
+        "OR",
+        "NOT",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-flag-masks-extract",
+        "cps32-flag-masks-set-clear"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-xor-parity",
+      "label": "CPS32 XOR and parity",
+      "description": "Use XOR to distinguish bits and fold a nibble down to its parity bit.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "AND",
+        "XOR",
+        "SHR",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-xor-parity-different",
+        "cps32-xor-parity-parity"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-shift-scaling",
+      "label": "CPS32 Shift and scale",
+      "description": "Scale an integer by a power of two and combine a shifted value with subtraction.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "SUB",
+        "SHL",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-shift-scaling-times-eight",
+        "cps32-shift-scaling-times-seven"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-right-shifts",
+      "label": "CPS32 Right shifts",
+      "description": "Compare zero-fill and sign extension when shifting a signed word right.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "SHR",
+        "SAR",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-right-shifts-positive",
+        "cps32-right-shifts-negative"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-packed-fields",
+      "label": "CPS32 Packed fields",
+      "description": "Pack two four-bit values into a word, then recover each with a shift or mask.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "AND",
+        "OR",
+        "SHL",
+        "SHR",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-packed-fields-pack",
+        "cps32-packed-fields-roundtrip"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-scratch-memory",
+      "label": "CPS32 Scratch memory",
+      "description": "Store signed words using a base register and read back the same addresses.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "LD",
+        "ST",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-scratch-memory-store-load",
+        "cps32-scratch-memory-swap"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-array-accumulation",
+      "label": "CPS32 Array accumulation",
+      "description": "Advance a word pointer through a data array and accumulate signed elements.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "ADD",
+        "ADDI",
+        "LD",
+        "BR",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-array-accumulation-address",
+        "cps32-array-accumulation-sum"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-compare-select",
+      "label": "CPS32 Compare and select",
+      "description": "Select a result by branching on signed comparison and joining control flow.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "MOV",
+        "CMP",
+        "BR",
+        "JMP",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-compare-select-negative",
+        "cps32-compare-select-minimum"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-maximum-search",
+      "label": "CPS32 Maximum search",
+      "description": "Keep the best signed value while scanning registers or an array.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "MOV",
+        "ADDI",
+        "LD",
+        "CMP",
+        "BR",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-maximum-search-pair",
+        "cps32-maximum-search-array"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-leaf-functions",
+      "label": "CPS32 Leaf functions",
+      "description": "Pass an argument to a subroutine and resume the caller through the link register.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "ADD",
+        "ADDI",
+        "MUL",
+        "CALL",
+        "RET",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-leaf-functions-double",
+        "cps32-leaf-functions-square-bias"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-nested-functions",
+      "label": "CPS32 Nested functions",
+      "description": "Preserve the caller link on the stack when making a nested call.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "ADD",
+        "ADDI",
+        "CALL",
+        "RET",
+        "OUT",
+        "PUSH",
+        "POP"
+      ],
+      "examples": [
+        "cps32-nested-functions-leaf",
+        "cps32-nested-functions-nested"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-lifo-stack",
+      "label": "CPS32 LIFO stack",
+      "description": "Track the stack pointer and retrieve values in reverse insertion order.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "OUT",
+        "PUSH",
+        "POP"
+      ],
+      "examples": [
+        "cps32-lifo-stack-restore",
+        "cps32-lifo-stack-reverse"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-stack-expressions",
+      "label": "CPS32 Stack expressions",
+      "description": "Use stack order to preserve operand order in a postfix expression.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "ADD",
+        "SUB",
+        "OUT",
+        "PUSH",
+        "POP"
+      ],
+      "examples": [
+        "cps32-stack-expressions-addition",
+        "cps32-stack-expressions-postfix"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-queued-input",
+      "label": "CPS32 Queued input",
+      "description": "Consume supplied signed integers in order and transform the values before output.",
+      "instructions": [
+        "HALT",
+        "ADD",
+        "OUT",
+        "NEG",
+        "IN"
+      ],
+      "examples": [
+        "cps32-queued-input-echo",
+        "cps32-queued-input-combine"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    },
+    {
+      "id": "cps32-euclid-loop",
+      "label": "CPS32 Euclid's algorithm",
+      "description": "Find a greatest common divisor by repeatedly replacing a pair with its remainder.",
+      "instructions": [
+        "HALT",
+        "MOVI",
+        "MOV",
+        "MOD",
+        "CMP",
+        "BR",
+        "JMP",
+        "OUT"
+      ],
+      "examples": [
+        "cps32-euclid-loop-remainder",
+        "cps32-euclid-loop-gcd"
+      ],
+      "cpsProfile": "V10",
+      "wordBits": 32,
+      "registers": 16,
+      "extension": true,
+      "family": "cps32"
+    }
+  ],
+  "programs": [
+    {
+      "id": "cps32-immediate-arithmetic-adjust",
+      "title": "Adjust a balance",
+      "inputs": "Starting balance 9. Adjustment -4.",
+      "lesson": "cps32-immediate-arithmetic",
+      "min": "cps32-immediate-arithmetic",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R0, #9\nADDI R0, R0, #-4\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R0, #9\nADDI R0, R0, #-4\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        5
+      ],
+      "binary": "CAAACSAH//y4AAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 4,
+      "bytes": 16,
+      "cpsProfile": "V10",
+      "matrixOperation": "add"
+    },
+    {
+      "id": "cps32-immediate-arithmetic-subtotal",
+      "title": "Add a subtotal and a fee",
+      "inputs": "Items 4 and 6. Fee 3.",
+      "lesson": "cps32-immediate-arithmetic",
+      "min": "cps32-immediate-arithmetic",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #4\nMOVI R2, #6\nADD R0, R1, R2\nADDI R0, R0, #3\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #4\nMOVI R2, #6\nADD R0, R1, R2\nADDI R0, R0, #3\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        13
+      ],
+      "binary": "CIAABAkAAAYYCQAAIAAAA7gAAAAAAAAA",
+      "origin": 12288,
+      "input": "",
+      "steps": 6,
+      "bytes": 24,
+      "cpsProfile": "V10",
+      "matrixOperation": "add"
+    },
+    {
+      "id": "cps32-register-copies-move",
+      "title": "Copy a constant",
+      "inputs": "Original value 27.",
+      "lesson": "cps32-register-copies",
+      "min": "cps32-register-copies",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #27\nMOV R3, R1\nOUT R3\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #27\nMOV R3, R1\nOUT R3\nHALT\n.END\n",
+      "expected": [
+        27
+      ],
+      "binary": "CIAAGxGIAAC5gAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 4,
+      "bytes": 16,
+      "cpsProfile": "V10",
+      "matrixOperation": "register"
+    },
+    {
+      "id": "cps32-register-copies-preserve",
+      "title": "Keep a previous reading",
+      "inputs": "Original reading -12. New reading 8.",
+      "lesson": "cps32-register-copies",
+      "min": "cps32-register-copies",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R0, #-12\nMOV R1, R0\nMOVI R0, #8\nOUT R1\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R0, #-12\nMOV R1, R0\nMOVI R0, #8\nOUT R1\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        -12,
+        8
+      ],
+      "binary": "CAf/9BCAAAAIAAAIuIAAALgAAAAAAAAA",
+      "origin": 12288,
+      "input": "",
+      "steps": 6,
+      "bytes": 24,
+      "cpsProfile": "V10",
+      "matrixOperation": "register"
+    },
+    {
+      "id": "cps32-signed-difference-gap",
+      "title": "Find a positive difference",
+      "inputs": "18 minus 11.",
+      "lesson": "cps32-signed-difference",
+      "min": "cps32-signed-difference",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #18\nMOVI R2, #11\nSUB R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #18\nMOVI R2, #11\nSUB R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        7
+      ],
+      "binary": "CIAAEgkAAAsoCQAAuAAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 5,
+      "bytes": 20,
+      "cpsProfile": "V10",
+      "matrixOperation": "subtract"
+    },
+    {
+      "id": "cps32-signed-difference-magnitude",
+      "title": "Convert a known negative gap to a magnitude",
+      "inputs": "6 minus 14, then negate the difference.",
+      "lesson": "cps32-signed-difference",
+      "min": "cps32-signed-difference",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #6\nMOVI R2, #14\nSUB R0, R1, R2\nOUT R0\nNEG R3, R0\nOUT R3\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #6\nMOVI R2, #14\nSUB R0, R1, R2\nOUT R0\nNEG R3, R0\nOUT R3\nHALT\n.END\n",
+      "expected": [
+        -8,
+        8
+      ],
+      "binary": "CIAABgkAAA4oCQAAuAAAAMmAAAC5gAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 7,
+      "bytes": 28,
+      "cpsProfile": "V10",
+      "matrixOperation": "subtract"
+    },
+    {
+      "id": "cps32-counter-control-adjust",
+      "title": "Raise and lower a counter",
+      "inputs": "Start at 5. Increment once, then decrement twice.",
+      "lesson": "cps32-counter-control",
+      "min": "cps32-counter-control",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #5\nINC R1\nOUT R1\nDEC R1\nDEC R1\nOUT R1\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #5\nINC R1\nOUT R1\nDEC R1\nDEC R1\nOUT R1\nHALT\n.END\n",
+      "expected": [
+        6,
+        4
+      ],
+      "binary": "CIAABdCAAAC4gAAA2IAAANiAAAC4gAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 7,
+      "bytes": 28,
+      "cpsProfile": "V10",
+      "matrixOperation": "add"
+    },
+    {
+      "id": "cps32-counter-control-toward-zero",
+      "title": "Count up to zero",
+      "inputs": "Start at -3 and print after each increment.",
+      "lesson": "cps32-counter-control",
+      "min": "cps32-counter-control",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #-3\nagain INC R1\nOUT R1\nBRn again\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #-3\nagain INC R1\nOUT R1\nBRn again\nHALT\n.END\n",
+      "expected": [
+        -2,
+        -1,
+        0
+      ],
+      "binary": "CIf//dCAAAC4gAAAnP///QAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 11,
+      "bytes": 20,
+      "cpsProfile": "V10",
+      "matrixOperation": "loop"
+    },
+    {
+      "id": "cps32-cyclic-arithmetic-remainder",
+      "title": "Compute a remainder",
+      "inputs": "17 divided by 5.",
+      "lesson": "cps32-cyclic-arithmetic",
+      "min": "cps32-cyclic-arithmetic",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #17\nMOVI R2, #5\nMOD R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #17\nMOVI R2, #5\nMOD R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        2
+      ],
+      "binary": "CIAAEQkAAAVACQAAuAAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 5,
+      "bytes": 20,
+      "cpsProfile": "V10",
+      "matrixOperation": "integer"
+    },
+    {
+      "id": "cps32-cyclic-arithmetic-clock",
+      "title": "Wrap a 24-hour clock",
+      "inputs": "Seven hours after 21:00.",
+      "lesson": "cps32-cyclic-arithmetic",
+      "min": "cps32-cyclic-arithmetic",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #21\nADDI R1, R1, #7\nMOVI R2, #24\nMOD R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #21\nADDI R1, R1, #7\nMOVI R2, #24\nMOD R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        4
+      ],
+      "binary": "CIAAFSCIAAcJAAAYQAkAALgAAAAAAAAA",
+      "origin": 12288,
+      "input": "",
+      "steps": 6,
+      "bytes": 24,
+      "cpsProfile": "V10",
+      "matrixOperation": "integer"
+    },
+    {
+      "id": "cps32-signed-division-quotient",
+      "title": "Divide a negative integer",
+      "inputs": "-19 divided by 5.",
+      "lesson": "cps32-signed-division",
+      "min": "cps32-signed-division",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #-19\nMOVI R2, #5\nDIV R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #-19\nMOVI R2, #5\nDIV R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        -3
+      ],
+      "binary": "CIf/7QkAAAU4CQAAuAAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 5,
+      "bytes": 20,
+      "cpsProfile": "V10",
+      "matrixOperation": "integer"
+    },
+    {
+      "id": "cps32-signed-division-recompose",
+      "title": "Reconstruct the dividend",
+      "inputs": "-23 divided by 6. Print quotient, remainder, then their reconstruction of -23.",
+      "lesson": "cps32-signed-division",
+      "min": "cps32-signed-division",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #-23\nMOVI R2, #6\nDIV R3, R1, R2\nMOD R4, R1, R2\nMUL R5, R3, R2\nADD R5, R5, R4\nOUT R3\nOUT R4\nOUT R5\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #-23\nMOVI R2, #6\nDIV R3, R1, R2\nMOD R4, R1, R2\nMUL R5, R3, R2\nADD R5, R5, R4\nOUT R3\nOUT R4\nOUT R5\nHALT\n.END\n",
+      "expected": [
+        -3,
+        -5,
+        -23
+      ],
+      "binary": "CIf/6QkAAAY5iQAAQgkAADKZAAAaqgAAuYAAALoAAAC6gAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 10,
+      "bytes": 40,
+      "cpsProfile": "V10",
+      "matrixOperation": "integer"
+    },
+    {
+      "id": "cps32-product-loops-product",
+      "title": "Multiply two registers",
+      "inputs": "6 times 7.",
+      "lesson": "cps32-product-loops",
+      "min": "cps32-product-loops",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #6\nMOVI R2, #7\nMUL R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #6\nMOVI R2, #7\nMUL R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        42
+      ],
+      "binary": "CIAABgkAAAcwCQAAuAAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 5,
+      "bytes": 20,
+      "cpsProfile": "V10",
+      "matrixOperation": "multiply",
+      "nativeMultiply": true
+    },
+    {
+      "id": "cps32-product-loops-factorial",
+      "title": "Compute 5 factorial",
+      "inputs": "Multiply the factors from 5 down to 1.",
+      "lesson": "cps32-product-loops",
+      "min": "cps32-product-loops",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R0, #1\nMOVI R1, #5\nagain MUL R0, R0, R1\nDEC R1\nBRp again\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R0, #1\nMOVI R1, #5\nagain MUL R0, R0, R1\nDEC R1\nBRp again\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        120
+      ],
+      "binary": "CAAAAQiAAAUwAIAA2IAAAJn///24AAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 19,
+      "bytes": 28,
+      "cpsProfile": "V10",
+      "matrixOperation": "loop",
+      "tier": "maxi"
+    },
+    {
+      "id": "cps32-flag-masks-extract",
+      "title": "Extract the low four bits",
+      "inputs": "Value 182. Mask 15.",
+      "lesson": "cps32-flag-masks",
+      "min": "cps32-flag-masks",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #182\nMOVI R2, #15\nAND R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #182\nMOVI R2, #15\nAND R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        6
+      ],
+      "binary": "CIAAtgkAAA9ICQAAuAAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 5,
+      "bytes": 20,
+      "cpsProfile": "V10",
+      "matrixOperation": "bits"
+    },
+    {
+      "id": "cps32-flag-masks-set-clear",
+      "title": "Set and clear a flag",
+      "inputs": "Set bit 5 in 3 and clear it again.",
+      "lesson": "cps32-flag-masks",
+      "min": "cps32-flag-masks",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #3\nMOVI R2, #32\nOR R0, R1, R2\nOUT R0\nNOT R3, R2\nAND R0, R0, R3\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #3\nMOVI R2, #32\nOR R0, R1, R2\nOUT R0\nNOT R3, R2\nAND R0, R0, R3\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        35,
+        3
+      ],
+      "binary": "CIAAAwkAACBQCQAAuAAAAGGQAABIAYAAuAAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 8,
+      "bytes": 32,
+      "cpsProfile": "V10",
+      "matrixOperation": "bits"
+    },
+    {
+      "id": "cps32-xor-parity-different",
+      "title": "Identify differing bits",
+      "inputs": "90 XOR 165.",
+      "lesson": "cps32-xor-parity",
+      "min": "cps32-xor-parity",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #90\nMOVI R2, #165\nXOR R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #90\nMOVI R2, #165\nXOR R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        255
+      ],
+      "binary": "CIAAWgkAAKVYCQAAuAAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 5,
+      "bytes": 20,
+      "cpsProfile": "V10",
+      "matrixOperation": "bits"
+    },
+    {
+      "id": "cps32-xor-parity-parity",
+      "title": "Find the parity of a nibble",
+      "inputs": "11 (binary 1011) contains three set bits.",
+      "lesson": "cps32-xor-parity",
+      "min": "cps32-xor-parity",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #11\nMOVI R2, #2\nMOVI R3, #1\nSHR R4, R1, R2\nXOR R1, R1, R4\nSHR R4, R1, R3\nXOR R1, R1, R4\nAND R0, R1, R3\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #11\nMOVI R2, #2\nMOVI R3, #1\nSHR R4, R1, R2\nXOR R1, R1, R4\nSHR R4, R1, R3\nXOR R1, R1, R4\nAND R0, R1, R3\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        1
+      ],
+      "binary": "CIAACwkAAAIJgAABcgkAAFiKAAByCYAAWIoAAEgJgAC4AAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 10,
+      "bytes": 40,
+      "cpsProfile": "V10",
+      "matrixOperation": "bits"
+    },
+    {
+      "id": "cps32-shift-scaling-times-eight",
+      "title": "Scale by eight with a shift",
+      "inputs": "7 shifted left by 3.",
+      "lesson": "cps32-shift-scaling",
+      "min": "cps32-shift-scaling",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #7\nMOVI R2, #3\nSHL R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #7\nMOVI R2, #3\nSHL R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        56
+      ],
+      "binary": "CIAABwkAAANoCQAAuAAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 5,
+      "bytes": 20,
+      "cpsProfile": "V10",
+      "matrixOperation": "shift"
+    },
+    {
+      "id": "cps32-shift-scaling-times-seven",
+      "title": "Multiply by seven with a shift and subtraction",
+      "inputs": "9 times 7 using (9 shifted left by 3) minus 9.",
+      "lesson": "cps32-shift-scaling",
+      "min": "cps32-shift-scaling",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #9\nMOVI R2, #3\nSHL R3, R1, R2\nSUB R0, R3, R1\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #9\nMOVI R2, #3\nSHL R3, R1, R2\nSUB R0, R3, R1\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        63
+      ],
+      "binary": "CIAACQkAAANpiQAAKBiAALgAAAAAAAAA",
+      "origin": 12288,
+      "input": "",
+      "steps": 6,
+      "bytes": 24,
+      "cpsProfile": "V10",
+      "matrixOperation": "multiply",
+      "multiplyMethod": "shift"
+    },
+    {
+      "id": "cps32-right-shifts-positive",
+      "title": "Right-shift a positive word",
+      "inputs": "32 shifted right by 1.",
+      "lesson": "cps32-right-shifts",
+      "min": "cps32-right-shifts",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #32\nMOVI R2, #1\nSHR R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #32\nMOVI R2, #1\nSHR R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        16
+      ],
+      "binary": "CIAAIAkAAAFwCQAAuAAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 5,
+      "bytes": 20,
+      "cpsProfile": "V10",
+      "matrixOperation": "shift"
+    },
+    {
+      "id": "cps32-right-shifts-negative",
+      "title": "Compare both right shifts on -12",
+      "inputs": "-12 shifted right by 2 with SHR and with SAR.",
+      "lesson": "cps32-right-shifts",
+      "min": "cps32-right-shifts",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #-12\nMOVI R2, #2\nSHR R3, R1, R2\nSAR R4, R1, R2\nOUT R3\nOUT R4\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #-12\nMOVI R2, #2\nSHR R3, R1, R2\nSAR R4, R1, R2\nOUT R3\nOUT R4\nHALT\n.END\n",
+      "expected": [
+        1073741821,
+        -3
+      ],
+      "binary": "CIf/9AkAAAJxiQAAegkAALmAAAC6AAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 7,
+      "bytes": 28,
+      "cpsProfile": "V10",
+      "matrixOperation": "shift"
+    },
+    {
+      "id": "cps32-packed-fields-pack",
+      "title": "Pack two nibbles",
+      "inputs": "High nibble 13. Low nibble 7.",
+      "lesson": "cps32-packed-fields",
+      "min": "cps32-packed-fields",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #13\nMOVI R2, #7\nMOVI R3, #4\nSHL R1, R1, R3\nOR R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #13\nMOVI R2, #7\nMOVI R3, #4\nSHL R1, R1, R3\nOR R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        215
+      ],
+      "binary": "CIAADQkAAAcJgAAEaImAAFAJAAC4AAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 7,
+      "bytes": 28,
+      "cpsProfile": "V10",
+      "matrixOperation": "bits"
+    },
+    {
+      "id": "cps32-packed-fields-roundtrip",
+      "title": "Pack and unpack a byte",
+      "inputs": "Recover high nibble 12 and low nibble 9.",
+      "lesson": "cps32-packed-fields",
+      "min": "cps32-packed-fields",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #12\nMOVI R2, #9\nMOVI R3, #4\nMOVI R4, #15\nSHL R1, R1, R3\nOR R0, R1, R2\nSHR R5, R0, R3\nAND R6, R0, R4\nOUT R5\nOUT R6\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #12\nMOVI R2, #9\nMOVI R3, #4\nMOVI R4, #15\nSHL R1, R1, R3\nOR R0, R1, R2\nSHR R5, R0, R3\nAND R6, R0, R4\nOUT R5\nOUT R6\nHALT\n.END\n",
+      "expected": [
+        12,
+        9
+      ],
+      "binary": "CIAADAkAAAkJgAAECgAAD2iJgABQCQAAcoGAAEsCAAC6gAAAuwAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 11,
+      "bytes": 44,
+      "cpsProfile": "V10",
+      "matrixOperation": "bits"
+    },
+    {
+      "id": "cps32-scratch-memory-store-load",
+      "title": "Store and retrieve a word",
+      "inputs": "Value -8. Scratch address x4000.",
+      "lesson": "cps32-scratch-memory",
+      "min": "cps32-scratch-memory",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, x4000\nMOVI R2, #-8\nST R2, R1, #0\nLD R0, R1, #0\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, x4000\nMOVI R2, #-8\nST R2, R1, #0\nLD R0, R1, #0\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        -8
+      ],
+      "binary": "CIBAAAkH//iJCAAAgAgAALgAAAAAAAAA",
+      "origin": 12288,
+      "input": "",
+      "steps": 6,
+      "bytes": 24,
+      "cpsProfile": "V10",
+      "matrixOperation": "memory"
+    },
+    {
+      "id": "cps32-scratch-memory-swap",
+      "title": "Swap two scratch words",
+      "inputs": "Start with 21 and -4 at adjacent addresses. Print them after swapping.",
+      "lesson": "cps32-scratch-memory",
+      "min": "cps32-scratch-memory",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, x4000\nMOVI R2, #21\nMOVI R3, #-4\nST R2, R1, #0\nST R3, R1, #1\nLD R4, R1, #0\nLD R5, R1, #1\nST R5, R1, #0\nST R4, R1, #1\nLD R6, R1, #0\nLD R7, R1, #1\nOUT R6\nOUT R7\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, x4000\nMOVI R2, #21\nMOVI R3, #-4\nST R2, R1, #0\nST R3, R1, #1\nLD R4, R1, #0\nLD R5, R1, #1\nST R5, R1, #0\nST R4, R1, #1\nLD R6, R1, #0\nLD R7, R1, #1\nOUT R6\nOUT R7\nHALT\n.END\n",
+      "expected": [
+        -4,
+        21
+      ],
+      "binary": "CIBAAAkAABUJh//8iQgAAImIAAGCCAAAgogAAYqIAACKCAABgwgAAIOIAAG7AAAAu4AAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 14,
+      "bytes": 56,
+      "cpsProfile": "V10",
+      "matrixOperation": "memory"
+    },
+    {
+      "id": "cps32-array-accumulation-address",
+      "title": "Read the first word at a label",
+      "inputs": "Array begins with 13.",
+      "lesson": "cps32-array-accumulation",
+      "min": "cps32-array-accumulation",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, DATA\nLD R0, R1, #0\nOUT R0\nHALT\nDATA .FILL #13\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, DATA\nLD R0, R1, #0\nOUT R0\nHALT\nDATA .FILL #13\n.END\n",
+      "expected": [
+        13
+      ],
+      "binary": "CIAwBIAIAAC4AAAAAAAAAAAAAA0=",
+      "origin": 12288,
+      "input": "",
+      "steps": 4,
+      "bytes": 20,
+      "cpsProfile": "V10",
+      "matrixOperation": "memory"
+    },
+    {
+      "id": "cps32-array-accumulation-sum",
+      "title": "Sum four array elements",
+      "inputs": "Array [-3, 12, 7, -4].",
+      "lesson": "cps32-array-accumulation",
+      "min": "cps32-array-accumulation",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R0, #0\nMOVI R1, DATA\nMOVI R2, #4\nagain LD R3, R1, #0\nADD R0, R0, R3\nADDI R1, R1, #1\nADDI R2, R2, #-1\nBRp again\nOUT R0\nHALT\nDATA .FILL #-3\n.FILL #12\n.FILL #7\n.FILL #-4\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R0, #0\nMOVI R1, DATA\nMOVI R2, #4\nagain LD R3, R1, #0\nADD R0, R0, R3\nADDI R1, R1, #1\nADDI R2, R2, #-1\nBRp again\nOUT R0\nHALT\nDATA .FILL #-3\n.FILL #12\n.FILL #7\n.FILL #-4\n.END\n",
+      "expected": [
+        12
+      ],
+      "binary": "CAAAAAiAMAoJAAAEgYgAABgBgAAgiAABIRf//5n///u4AAAAAAAAAP////0AAAAMAAAAB/////w=",
+      "origin": 12288,
+      "input": "",
+      "steps": 25,
+      "bytes": 56,
+      "cpsProfile": "V10",
+      "matrixOperation": "loop",
+      "tier": "maxi"
+    },
+    {
+      "id": "cps32-compare-select-negative",
+      "title": "Classify a negative value",
+      "inputs": "-3 compared with zero. Print 1 for negative.",
+      "lesson": "cps32-compare-select",
+      "min": "cps32-compare-select",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #-3\nMOVI R2, #0\nCMP R1, R2\nBRn negative\nMOVI R0, #0\nJMP emit\nnegative MOVI R0, #1\nemit OUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #-3\nMOVI R2, #0\nCMP R1, R2\nBRn negative\nMOVI R0, #0\nJMP emit\nnegative MOVI R0, #1\nemit OUT R0\nHALT\n.END\n",
+      "expected": [
+        1
+      ],
+      "binary": "CIf//QkAAACQkAAAnAAAAggAAACgADAHCAAAAbgAAAAAAAAA",
+      "origin": 12288,
+      "input": "",
+      "steps": 7,
+      "bytes": 36,
+      "cpsProfile": "V10",
+      "matrixOperation": "compare"
+    },
+    {
+      "id": "cps32-compare-select-minimum",
+      "title": "Select the smaller register",
+      "inputs": "12 and -3.",
+      "lesson": "cps32-compare-select",
+      "min": "cps32-compare-select",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #12\nMOVI R2, #-3\nCMP R1, R2\nBRn first\nMOV R0, R2\nJMP emit\nfirst MOV R0, R1\nemit OUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #12\nMOVI R2, #-3\nCMP R1, R2\nBRn first\nMOV R0, R2\nJMP emit\nfirst MOV R0, R1\nemit OUT R0\nHALT\n.END\n",
+      "expected": [
+        -3
+      ],
+      "binary": "CIAADAkH//2QkAAAnAAAAhAQAACgADAHEAgAALgAAAAAAAAA",
+      "origin": 12288,
+      "input": "",
+      "steps": 8,
+      "bytes": 36,
+      "cpsProfile": "V10",
+      "matrixOperation": "compare"
+    },
+    {
+      "id": "cps32-maximum-search-pair",
+      "title": "Choose the larger of two negative values",
+      "inputs": "-9 and -4.",
+      "lesson": "cps32-maximum-search",
+      "min": "cps32-maximum-search",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #-9\nMOVI R2, #-4\nCMP R1, R2\nBRp keep\nMOV R1, R2\nkeep OUT R1\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #-9\nMOVI R2, #-4\nCMP R1, R2\nBRp keep\nMOV R1, R2\nkeep OUT R1\nHALT\n.END\n",
+      "expected": [
+        -4
+      ],
+      "binary": "CIf/9wkH//yQkAAAmQAAARCQAAC4gAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 7,
+      "bytes": 28,
+      "cpsProfile": "V10",
+      "matrixOperation": "compare"
+    },
+    {
+      "id": "cps32-maximum-search-array",
+      "title": "Find the maximum array element",
+      "inputs": "Array [-7, -3, -12, 5].",
+      "lesson": "cps32-maximum-search",
+      "min": "cps32-maximum-search",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, DATA\nMOVI R2, #4\nLD R4, R1, #0\nagain LD R3, R1, #0\nCMP R3, R4\nBRnz next\nMOV R4, R3\nnext ADDI R1, R1, #1\nADDI R2, R2, #-1\nBRp again\nOUT R4\nHALT\nDATA .FILL #-7\n.FILL #-3\n.FILL #-12\n.FILL #5\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, DATA\nMOVI R2, #4\nLD R4, R1, #0\nagain LD R3, R1, #0\nCMP R3, R4\nBRnz next\nMOV R4, R3\nnext ADDI R1, R1, #1\nADDI R2, R2, #-1\nBRp again\nOUT R4\nHALT\nDATA .FILL #-7\n.FILL #-3\n.FILL #-12\n.FILL #5\n.END\n",
+      "expected": [
+        5
+      ],
+      "binary": "CIAwDAkAAASCCAAAgYgAAJGgAACeAAABEhgAACCIAAEhF///mf//+boAAAAAAAAA////+f////3////0AAAABQ==",
+      "origin": 12288,
+      "input": "",
+      "steps": 31,
+      "bytes": 64,
+      "cpsProfile": "V10",
+      "matrixOperation": "loop",
+      "tier": "maxi"
+    },
+    {
+      "id": "cps32-leaf-functions-double",
+      "title": "Call a leaf routine",
+      "inputs": "Double 6 in a subroutine.",
+      "lesson": "cps32-leaf-functions",
+      "min": "cps32-leaf-functions",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #6\nCALL twice\nOUT R0\nHALT\ntwice ADD R0, R1, R1\nRET\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #6\nCALL twice\nOUT R0\nHALT\ntwice ADD R0, R1, R1\nRET\n.END\n",
+      "expected": [
+        12
+      ],
+      "binary": "CIAABqgAMAS4AAAAAAAAABgIgACwAAAA",
+      "origin": 12288,
+      "input": "",
+      "steps": 6,
+      "bytes": 24,
+      "cpsProfile": "V10",
+      "matrixOperation": "calls"
+    },
+    {
+      "id": "cps32-leaf-functions-square-bias",
+      "title": "Use a function result in the caller",
+      "inputs": "Square 7 in a subroutine and add 3 after it returns.",
+      "lesson": "cps32-leaf-functions",
+      "min": "cps32-leaf-functions",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #7\nCALL square\nADDI R0, R0, #3\nOUT R0\nHALT\nsquare MUL R0, R1, R1\nRET\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #7\nCALL square\nADDI R0, R0, #3\nOUT R0\nHALT\nsquare MUL R0, R1, R1\nRET\n.END\n",
+      "expected": [
+        52
+      ],
+      "binary": "CIAAB6gAMAUgAAADuAAAAAAAAAAwCIAAsAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 7,
+      "bytes": 28,
+      "cpsProfile": "V10",
+      "matrixOperation": "calls"
+    },
+    {
+      "id": "cps32-nested-functions-leaf",
+      "title": "Return after one call",
+      "inputs": "Double 5 in a leaf routine.",
+      "lesson": "cps32-nested-functions",
+      "min": "cps32-nested-functions",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #5\nCALL twice\nOUT R0\nHALT\ntwice ADD R0, R1, R1\nRET\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #5\nCALL twice\nOUT R0\nHALT\ntwice ADD R0, R1, R1\nRET\n.END\n",
+      "expected": [
+        10
+      ],
+      "binary": "CIAABagAMAS4AAAAAAAAABgIgACwAAAA",
+      "origin": 12288,
+      "input": "",
+      "steps": 6,
+      "bytes": 24,
+      "cpsProfile": "V10",
+      "matrixOperation": "calls"
+    },
+    {
+      "id": "cps32-nested-functions-nested",
+      "title": "Save the link before a nested call",
+      "inputs": "The inner routine doubles 6. The outer routine adds 3.",
+      "lesson": "cps32-nested-functions",
+      "min": "cps32-nested-functions",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R14, xF000\nMOVI R1, #6\nCALL outer\nOUT R0\nHALT\nouter PUSH R15\nCALL inner\nPOP R15\nADDI R0, R0, #3\nRET\ninner ADD R0, R1, R1\nRET\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R14, xF000\nMOVI R1, #6\nCALL outer\nOUT R0\nHALT\nouter PUSH R15\nCALL inner\nPOP R15\nADDI R0, R0, #3\nRET\ninner ADD R0, R1, R1\nRET\n.END\n",
+      "expected": [
+        15
+      ],
+      "binary": "DwDwAAiAAAaoADAFuAAAAAAAAADngAAAqAAwCu+AAAAgAAADsAAAABgIgACwAAAA",
+      "origin": 12288,
+      "input": "",
+      "steps": 12,
+      "bytes": 48,
+      "cpsProfile": "V10",
+      "matrixOperation": "calls",
+      "tier": "maxi"
+    },
+    {
+      "id": "cps32-lifo-stack-restore",
+      "title": "Push and restore a value",
+      "inputs": "Value 10. Stack starts at xF000.",
+      "lesson": "cps32-lifo-stack",
+      "min": "cps32-lifo-stack",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R14, xF000\nMOVI R0, #10\nPUSH R0\nPOP R1\nOUT R1\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R14, xF000\nMOVI R0, #10\nPUSH R0\nPOP R1\nOUT R1\nHALT\n.END\n",
+      "expected": [
+        10
+      ],
+      "binary": "DwDwAAgAAArgAAAA6IAAALiAAAAAAAAA",
+      "origin": 12288,
+      "input": "",
+      "steps": 6,
+      "bytes": 24,
+      "cpsProfile": "V10",
+      "matrixOperation": "stack"
+    },
+    {
+      "id": "cps32-lifo-stack-reverse",
+      "title": "Reverse three values with a stack",
+      "inputs": "Push -4, 21, and 8 in that order.",
+      "lesson": "cps32-lifo-stack",
+      "min": "cps32-lifo-stack",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R14, xF000\nMOVI R0, #-4\nPUSH R0\nMOVI R0, #21\nPUSH R0\nMOVI R0, #8\nPUSH R0\nPOP R1\nOUT R1\nPOP R1\nOUT R1\nPOP R1\nOUT R1\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R14, xF000\nMOVI R0, #-4\nPUSH R0\nMOVI R0, #21\nPUSH R0\nMOVI R0, #8\nPUSH R0\nPOP R1\nOUT R1\nPOP R1\nOUT R1\nPOP R1\nOUT R1\nHALT\n.END\n",
+      "expected": [
+        8,
+        21,
+        -4
+      ],
+      "binary": "DwDwAAgH//zgAAAACAAAFeAAAAAIAAAI4AAAAOiAAAC4gAAA6IAAALiAAADogAAAuIAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 14,
+      "bytes": 56,
+      "cpsProfile": "V10",
+      "matrixOperation": "stack"
+    },
+    {
+      "id": "cps32-stack-expressions-addition",
+      "title": "Evaluate a stack addition",
+      "inputs": "Postfix expression 12 3 +.",
+      "lesson": "cps32-stack-expressions",
+      "min": "cps32-stack-expressions",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R14, xF000\nMOVI R0, #12\nPUSH R0\nMOVI R0, #3\nPUSH R0\nPOP R2\nPOP R1\nADD R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R14, xF000\nMOVI R0, #12\nPUSH R0\nMOVI R0, #3\nPUSH R0\nPOP R2\nPOP R1\nADD R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        15
+      ],
+      "binary": "DwDwAAgAAAzgAAAACAAAA+AAAADpAAAA6IAAABgJAAC4AAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 10,
+      "bytes": 40,
+      "cpsProfile": "V10",
+      "matrixOperation": "stack"
+    },
+    {
+      "id": "cps32-stack-expressions-postfix",
+      "title": "Evaluate subtraction followed by addition",
+      "inputs": "Postfix expression 14 9 - 4 +.",
+      "lesson": "cps32-stack-expressions",
+      "min": "cps32-stack-expressions",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R14, xF000\nMOVI R0, #14\nPUSH R0\nMOVI R0, #9\nPUSH R0\nPOP R2\nPOP R1\nSUB R0, R1, R2\nPUSH R0\nMOVI R0, #4\nPUSH R0\nPOP R2\nPOP R1\nADD R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R14, xF000\nMOVI R0, #14\nPUSH R0\nMOVI R0, #9\nPUSH R0\nPOP R2\nPOP R1\nSUB R0, R1, R2\nPUSH R0\nMOVI R0, #4\nPUSH R0\nPOP R2\nPOP R1\nADD R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        9
+      ],
+      "binary": "DwDwAAgAAA7gAAAACAAACeAAAADpAAAA6IAAACgJAADgAAAACAAABOAAAADpAAAA6IAAABgJAAC4AAAAAAAAAA==",
+      "origin": 12288,
+      "input": "",
+      "steps": 16,
+      "bytes": 64,
+      "cpsProfile": "V10",
+      "matrixOperation": "stack"
+    },
+    {
+      "id": "cps32-queued-input-echo",
+      "title": "Echo a queued integer",
+      "inputs": "Input queue [37].",
+      "lesson": "cps32-queued-input",
+      "min": "cps32-queued-input",
+      "language": "assembly",
+      "source": ".ORIG x3000\nIN R0\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nIN R0\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        37
+      ],
+      "binary": "8AAAALgAAAAAAAAA",
+      "origin": 12288,
+      "input": "37",
+      "steps": 3,
+      "bytes": 12,
+      "cpsProfile": "V10",
+      "matrixOperation": "input"
+    },
+    {
+      "id": "cps32-queued-input-combine",
+      "title": "Add and negate queued integers",
+      "inputs": "Input queue [13, -5]. Print the sum and its negation.",
+      "lesson": "cps32-queued-input",
+      "min": "cps32-queued-input",
+      "language": "assembly",
+      "source": ".ORIG x3000\nIN R1\nIN R2\nADD R0, R1, R2\nOUT R0\nNEG R0, R0\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nIN R1\nIN R2\nADD R0, R1, R2\nOUT R0\nNEG R0, R0\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        8,
+        -8
+      ],
+      "binary": "8IAAAPEAAAAYCQAAuAAAAMgAAAC4AAAAAAAAAA==",
+      "origin": 12288,
+      "input": "13 -5",
+      "steps": 7,
+      "bytes": 28,
+      "cpsProfile": "V10",
+      "matrixOperation": "input"
+    },
+    {
+      "id": "cps32-euclid-loop-remainder",
+      "title": "Find the first Euclidean remainder",
+      "inputs": "48 modulo 18.",
+      "lesson": "cps32-euclid-loop",
+      "min": "cps32-euclid-loop",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #48\nMOVI R2, #18\nMOD R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #48\nMOVI R2, #18\nMOD R0, R1, R2\nOUT R0\nHALT\n.END\n",
+      "expected": [
+        12
+      ],
+      "binary": "CIAAMAkAABJACQAAuAAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 5,
+      "bytes": 20,
+      "cpsProfile": "V10",
+      "matrixOperation": "integer"
+    },
+    {
+      "id": "cps32-euclid-loop-gcd",
+      "title": "Compute the greatest common divisor",
+      "inputs": "Greatest common divisor of 1071 and 462.",
+      "lesson": "cps32-euclid-loop",
+      "min": "cps32-euclid-loop",
+      "language": "assembly",
+      "source": ".ORIG x3000\nMOVI R1, #1071\nMOVI R2, #462\nMOVI R3, #0\nagain CMP R2, R3\nBRz done\nMOD R4, R1, R2\nMOV R1, R2\nMOV R2, R4\nJMP again\ndone OUT R1\nHALT\n.END\n",
+      "assembly": ".ORIG x3000\nMOVI R1, #1071\nMOVI R2, #462\nMOVI R3, #0\nagain CMP R2, R3\nBRz done\nMOD R4, R1, R2\nMOV R1, R2\nMOV R2, R4\nJMP again\ndone OUT R1\nHALT\n.END\n",
+      "expected": [
+        21
+      ],
+      "binary": "CIAELwkAAc4JgAAAkRgAAJoAAARCCQAAEJAAABEgAACgADADuIAAAAAAAAA=",
+      "origin": 12288,
+      "input": "",
+      "steps": 25,
+      "bytes": 44,
+      "cpsProfile": "V10",
+      "matrixOperation": "loop",
+      "tier": "maxi"
+    }
+  ]
+}

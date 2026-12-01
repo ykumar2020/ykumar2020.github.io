@@ -415,10 +415,11 @@ $("get-all-datasets").addEventListener("click",()=> {
 });
 
 try {
-  const [catalogResponse, guideResponse, extrasResponse] = await Promise.all([
+  const [catalogResponse, guideResponse, extrasResponse, asjResponse, cpsResponse] = await Promise.all([
     fetch("./wave2-catalog.json"),fetch("./instruction-words.json"),fetch("./matrix-examples.json"),
+    fetch("./extra-asj32.json"),fetch("./extra-cps32.json"),
   ]);
-  if (!catalogResponse.ok || !guideResponse.ok || !extrasResponse.ok) {
+  if ([catalogResponse,guideResponse,extrasResponse,asjResponse,cpsResponse].some(response=>!response.ok)) {
     throw new Error("Could not load the program catalog or reference words.");
   }
   const catalog = await catalogResponse.json();
@@ -428,6 +429,16 @@ try {
   [...catalog.examples,...cps.programs].forEach(p => programs.set(p.id,p));
   [...catalog.targets.filter(t=>t.number),...cps.targets,...catalog.targets.filter(t=>!t.number)].forEach(t=>targets.set(t.id,t));
   addMatrixExamples(targets,programs,await extrasResponse.json());
+  for (const extension of [await asjResponse.json(),await cpsResponse.json()]) {
+    for (const p of extension.programs) {
+      if (programs.has(p.id)) throw new Error("Duplicate program "+p.id);
+      programs.set(p.id,p);
+    }
+    for (const t of extension.targets) {
+      if (targets.has(t.id) || t.examples.some(id=>!programs.has(id))) throw new Error("Invalid profile "+t.id);
+      targets.set(t.id,t);
+    }
+  }
   matrix=mountCapabilityMatrix({targets,programs,onMachine(target) {
     selectTarget.value=target.id;
     updateTarget();

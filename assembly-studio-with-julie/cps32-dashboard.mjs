@@ -35,8 +35,10 @@ function load(target, program, binary, origin) {
   const view=new DataView(data.buffer);
   const words=new Map();
   for (let i=0;i<data.length;i+=4) words.set(origin+i/4,view.getUint32(i,false));
-  return new Machine({architecture:"CPS32",encoding:ISA_ENCODING,profileId:target.cpsProfile,origin,words,listing:[]},
+  const machine=new Machine({architecture:"CPS32",encoding:ISA_ENCODING,profileId:target.cpsProfile,origin,words,listing:[]},
     {input:program.input,maxSteps:10000});
+  if (target.extension) machine.available=new Set(target.instructions);
+  return machine;
 }
 
 export function cps32Reference(reference) {
@@ -81,6 +83,14 @@ export function executeCps32(action,target,program,text) {
     let binary=program.binary, origin=program.origin, assembly=program.assembly;
     if (action==="assemble") {
       const p=assemble(text,target.cpsProfile);
+      if (target.extension) {
+        const enabled=new Set(target.instructions);
+        for (const record of p.listing) {
+          if (record.kind!=="instruction") continue;
+          const opcode=/^BR[NZP]*$/.test(record.op) ? "BR" : record.op;
+          if (!enabled.has(opcode)) throw new Error(opcode+" is unavailable in "+target.label+".");
+        }
+      }
       binary=asBase64(binaryImage(p));
       origin=p.origin;
       assembly=text;

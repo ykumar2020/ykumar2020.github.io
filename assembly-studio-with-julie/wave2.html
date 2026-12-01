@@ -22,7 +22,7 @@
     <section class="intro">
       <div>
         <h1>Assembly Studio dashboard</h1>
-        <p>Compare what each machine can do and run a verified program from the matrix.</p>
+        <p>Compare 66 teaching profiles and machines. Select a profile to open its instruction set and PDF card.</p>
       </div>
       <div class="suite-actions">
         <a class="button wave-link" id="get-all-cards" href="./cards/all.pdf" download>Download all instruction cards</a>
@@ -39,12 +39,15 @@
           <div class="matrix-views" role="group" aria-label="Operation groups">
             <button class="button matrix-view" type="button" data-matrix-view="core" aria-pressed="true">Core</button>
             <button class="button matrix-view" type="button" data-matrix-view="advanced" aria-pressed="false">Advanced</button>
+            <button class="button matrix-view" type="button" data-matrix-view="specialty" aria-pressed="false">Specialty</button>
           </div>
           <label for="matrix-family">Machines
             <select id="matrix-family">
               <option value="all">All machines</option>
-              <option value="asj32">ASJ32</option>
-              <option value="cps32">CPS32</option>
+              <option value="asj32">ASJ32 levels</option>
+              <option value="cps32">CPS32 levels</option>
+              <option value="asj32-workshops">ASJ32 workshops</option>
+              <option value="cps32-workshops">CPS32 workshops</option>
               <option value="baselines">Comparison machines</option>
             </select>
           </label>

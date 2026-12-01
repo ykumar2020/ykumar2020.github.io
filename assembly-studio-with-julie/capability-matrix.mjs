@@ -1,6 +1,7 @@
-﻿
+
 const COLUMNS={
   core:[["add","Add"],["subtract","Subtract"],["multiply","Multiply"],["loop","Loop"],["memory","Load & store"],["bits","Bitwise"]],
+  specialty:[["integer","Integer algorithms"],["input","Input"],["assert","Assertions"],["register","Registers"],["shift","Shifts"],["compare","Compare"]],
   advanced:[["calls","Subroutines"],["stack","Stack / queue"],["sort","Sort"],["graph","Graph"],["english","English compiler"]],
 };
 const EXAMPLES={
@@ -16,9 +17,11 @@ const EXAMPLES={
   lc3:{multiply:["lc3-multiply"],loop:["lc3-multiply"]},
   lc4:{multiply:["lc4-mul"],loop:["lc4-repeat"]},
 };
-const FAMILY_TITLES={asj32:"ASJ32",cps32:"CPS32",baselines:"Comparison machines"};
+const FAMILY_TITLES={asj32:"ASJ32 levels",cps32:"CPS32 levels",baselines:"Comparison machines",
+  "asj32-workshops":"ASJ32 workshops","cps32-workshops":"CPS32 workshops"};
 const groupFor=target=>target.family==="cps32" ? "cps32" : target.number ? "asj32" : target.id;
-const familySection=target=>target.number || target.family==="cps32" ? groupFor(target) : "baselines";
+const familySection=target=>target.extension ? groupFor(target)+"-workshops" :
+  target.number || target.family==="cps32" ? groupFor(target) : "baselines";
 const nativeMultiply=new Set(["matched-native-multiply","matrix-cps32-multiply","lc4-mul"]);
 
 export function addMatrixExamples(targets,programs,examples) {
@@ -34,7 +37,11 @@ export function addMatrixExamples(targets,programs,examples) {
 }
 
 function demoFor(target,programs,operation) {
-  if (operation==="english" && target.number!==10) return undefined;
+  if (operation==="english" && target.id!=="v10") return undefined;
+  if (target.extension) {
+    const focus=target.examples.map(id=>programs.get(id)).filter(p=>p.matrixOperation===operation);
+    return focus.find(p=>p.nativeMultiply)||focus[0];
+  }
   const candidates=EXAMPLES[groupFor(target)]?.[operation] || [];
   const fallback=candidates.find(id=>target.examples.includes(id));
   if (operation==="multiply" && fallback) return programs.get(fallback);
@@ -43,7 +50,10 @@ function demoFor(target,programs,operation) {
 }
 
 function caption(program,operation) {
-  if (operation==="multiply") return nativeMultiply.has(program.id) ? "Try MUL" : "Try loop";
+  if (operation==="multiply") {
+    if (nativeMultiply.has(program.id) || program.nativeMultiply) return "Try MUL";
+    return program.multiplyMethod==="shift" ? "Try shifts" : "Try loop";
+  }
   return operation==="subtract" && program.family==="lc3" ? "Try software" : "Try";
 }
 
@@ -104,7 +114,13 @@ export function mountCapabilityMatrix({targets,programs,onMachine,onRun}) {
       machine.setAttribute("aria-label",target.label+": "+machine.title);
       machine.setAttribute("aria-controls","isa");
       machine.addEventListener("click",()=>onMachine(target));
-      name.append(machine,element("small",target.instructions.length+" groups"));
+      const pdf=element("a","PDF");
+      pdf.href="./cards/"+encodeURIComponent(target.id)+".pdf";
+      pdf.download="";
+      pdf.setAttribute("aria-label","Download "+target.label+" instruction card");
+      const summary=element("small",target.instructions.length+" groups / ");
+      summary.append(pdf);
+      name.append(machine,summary);
       row.append(name);
       for (const [operation,label] of columns) {
         const cell=row.insertCell();
